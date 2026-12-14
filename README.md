@@ -1,0 +1,116 @@
+# Shortform Style Editor
+
+An interactive AI agent skill for turning raw vertical talking-head videos into polished **9:16 short-form explainers** (Reels / Shorts).
+
+It analyzes your raw footage, matches it to one of **6 proven creator editing styles**, presents an **editable plan** (colors, captions, camera motions, B&W shock beats, SFX cues, and a stock video/image shopping list with exact aspect ratios), sources or generates the assets, generates **earshot** SFX, builds a **HyperFrames** project, opens the live preview for final tweaks, and exports the final MP4.
+
+---
+
+## Created By
+
+**Murali Sugumar**
+Website: [https://muralisugumar.com/](https://muralisugumar.com/)
+
+---
+
+## Installation
+
+### 1. Install Globally for All Agents (Recommended)
+
+```bash
+npx skills add muralisugumar/shortform-style-editor --skill shortform-style-editor -g
+```
+
+### 2. Manual Installation
+
+Clone or download this repository into your global skills directory:
+
+```bash
+git clone https://github.com/muralisugumar/shortform-style-editor.git ~/.agents/skills/shortform-style-editor
+```
+
+---
+
+## Prerequisites & Companion Tools
+
+On launch, the skill runs `scripts/check_dependencies.sh` to verify your setup and guide you through installing anything missing.
+
+### Required Binaries
+- **Node.js 22+** & `npx`
+- **FFmpeg** & **FFprobe** (`brew install ffmpeg` on macOS)
+- **earshot** (`/Users/<you>/.local/bin/earshot` or in `PATH`)
+
+### Companion Skills Used
+- **`hyperframes`**, **`hyperframes-cli`**, **`hyperframes-registry`**, **`media-use`** — HTML/CSS/GSAP video composition, timeline editing, live Studio preview, and MP4 rendering
+- **`earshot`** — Local text-to-SFX generation, film SFX kits, and audio verification
+- **`yt-dlp-broll`** — Downloading and trimming B-roll clips
+
+---
+
+## The 6 Supported Editing Styles
+
+| # | Style Name | Best For | Key Visual & Pacing Signature |
+| :--- | :--- | :--- | :--- |
+| **1** | **Behavioral Comparison** | "A vs B — which wins?", consumer psychology | Red hook pill, white-bordered split cards, dashed icon badges, live retail price tags, red-bordered top PiP |
+| **2** | **Investigative Exposé** | Scams, dark patterns, YouTube teasers | Dual-host cuts, pinned comment CTA, animated stat counters, CIBIL-style gauges, 3D checklist, B&W tension hits, white YouTube end-card |
+| **3** | **Field-Tested Hack** | Real-world money/travel hacks + YouTube funnel | Casual outdoor A-roll, yellow hook pill, floating browser UI price-jump mockup, fast vlog B-roll montage, YouTube end-card |
+| **4** | **Retail Myth-Buster** | Debunking brand/pricing myths | Yellow hook & captions, e-commerce strikethrough UI, B&W shock freeze, Supply-Chain `Factory → Outlet` flow diagram |
+| **5** | **Surprising Connection** | Hidden B2B/tech supply-chain stories | Shatter VFX hook, top-down blueprint schematic, map highlight, 2D thermal/mechanism diagram, dashed-circle zoom |
+| **6** | **Big-Tech Deal Breakdown** | Corporate deals, marketing rules, legal stories | Prop-driven A-roll, flying cash VFX, 12-person icon grid, bar & donut charts, signed contract & case-file aesthetic |
+
+---
+
+## How to Use
+
+1. **Share a raw video** (e.g., place it in `source/raw.mp4` and ask your agent: *"Edit this video using shortform-style-editor"*).
+2. **Review the Interactive Edit Plan:**
+   The agent will inspect the video and reply with:
+   - **Content Summary & Matched Style** (e.g., *Retail Myth-Buster*).
+   - **Visual & Typography Choices** (hook pill color, caption color, B&W shock triggers, camera motions).
+   - **Beat-by-Beat Storyboard** (every 2–4 seconds).
+   - **Stock Video & Image Shopping List** — each item includes what it should look like, the required aspect ratio (`16:9` for top PiP, `9:16` for full-screen B-roll, `1:1` for cards), and 3 sourcing choices:
+     1. **Download automatically**
+     2. **Generate with AI**
+     3. **Drop your own file into `assets/`**
+   - **SFX & BGM Plan** mapped by action and emotion.
+3. **Tweak via Chat:**
+   Ask for any changes before rendering—for example:
+   - *"Use an orange background with white text for the hook banner."*
+   - *"Use yellow captions and skip the YouTube end-card."*
+   - *"Download the airport B-roll, generate the product shot, and use `assets/clip1.mp4` for beat 3."*
+4. **Preview & Finalize in HyperFrames:**
+   The agent generates the `earshot` SFX, builds the HyperFrames project, verifies frames with `lint` / `check` / `snapshot`, and opens the live HyperFrames preview/editor (`npx hyperframes preview --background`) so you can inspect and make final tweaks.
+5. **Export:**
+   Confirm when ready and the agent renders `export/final.mp4` at delivery quality.
+
+---
+
+## Repository Structure
+
+```text
+shortform-style-editor/
+├── SKILL.md                       # Main interactive 6-step agent workflow
+├── README.md                      # Documentation, credits, and usage guide
+├── LICENSE                        # MIT License
+├── references/
+│   ├── style-archetypes.md        # 6 style blueprints & 9:16 safe-zone rules
+│   └── sfx-cue-map.md             # Action × Emotion SFX cues & ffmpeg mixing rules
+└── scripts/
+    └── check_dependencies.sh      # Verifies binaries and companion skills
+```
+
+---
+
+## Credits & Acknowledgments
+
+- **Author:** [Murali Sugumar](https://muralisugumar.com/)
+- **Video Engine & Studio:** [HyperFrames](https://hyperframes.dev/) (`hyperframes`, `hyperframes-cli`, `hyperframes-registry`, `media-use`)
+- **Sound Effects Engine:** `earshot`
+- **B-Roll Tooling:** `yt-dlp-broll`
+- **Media Processing:** `FFmpeg` & `FFprobe`
+
+---
+
+## License
+
+MIT License — Copyright (c) 2026 [Murali Sugumar](https://muralisugumar.com/). See [LICENSE](LICENSE) for details.
