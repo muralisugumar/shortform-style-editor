@@ -1,0 +1,22 @@
+{
+  "fonts": {
+    "catamaran": { "latin": "catamaran-latin", "tamil": "catamaran-tamil", "weights": [600, 800] },
+    "anek": { "latin": "anek-tamil-latin", "tamil": "anek-tamil-tamil", "weights": [500, 800] },
+    "editorial": { "latin": "playfair-display-latin", "tamil": "noto-serif-tamil-tamil", "weights": [500, 800] },
+    "mukta": { "latin": "mukta-malar-latin", "tamil": "mukta-malar-tamil", "weights": [600, 800] }
+  },
+  "looks": [
+    { "id": 1, "name": "Champagne", "font": "catamaran", "accent": "#EBD3A3", "onAccent": "#17140E", "key": "text", "for": "Finance, real estate, business" },
+    { "id": 2, "name": "Soft Butter", "font": "anek", "accent": "#F7DF86", "onAccent": "#16150F", "key": "text", "for": "Tech, tutorials, productivity" },
+    { "id": 3, "name": "Editorial", "font": "editorial", "accent": "#EDBFA6", "onAccent": "#1B120D", "key": "text", "for": "Stories, lifestyle, personal brand" },
+    { "id": 4, "name": "Deep Ruby", "font": "mukta", "accent": "#9B1B30", "onAccent": "#FDFBF7", "key": "box", "for": "Warnings, scams, strong opinions" },
+    { "id": 5, "name": "Deep Orange", "font": "mukta", "accent": "#D83B01", "onAccent": "#FFFFFF", "key": "box", "for": "Offers, alerts, high energy" },
+    { "id": 6, "name": "Bright Blue", "font": "anek", "accent": "#4285F4", "onAccent": "#FFFFFF", "key": "box", "for": "Tech, apps, how-to" },
+    { "id": 7, "name": "Four Colour", "font": "anek", "accent": "#3B7DED", "onAccent": "#FFFFFF", "key": "bar", "bar": ["#FFB900", "#2FA866", "#3B7DED", "#E5484D"], "for": "Lists, comparisons, launches" }
+  ],
+  "themes": {
+    "dark": { "text": "#FDFBF7", "card": "#0E0F12", "done": "#363636" },
+    "light": { "text": "#15171C", "card": "#FFFFFF", "done": "#E7E9ED" },
+    "clear": { "text": "#FDFBF7", "card": "#0E0F12", "done": "#363636" }
+  }
+}

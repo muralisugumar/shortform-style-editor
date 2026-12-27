@@ -44,7 +44,14 @@ const contrast = (a, b) => {
 
 const duration = Number(cfg.duration);
 if (!(duration > 0)) errors.push("duration must be the video length in seconds");
-const brand = cfg.brand ?? {};
+// A look file (scripts/look.mjs apply) supplies the font, theme and card colours. Without it, brand and font are used.
+const look = cfg.look ? JSON.parse(readFileSync(cfg.look, "utf8")) : null;
+const brand = look ? { accent: look.accent, background: look.card, text: look.text, ...cfg.brand } : (cfg.brand ?? {});
+const platformColors = cfg.button_colors !== "brand" && (Boolean(look) || cfg.button_colors === "platform");
+const PLATFORM = {
+  instagram: { follow: "#0095F6", like: "#FF3040", share: "#0095F6" },
+  youtube: { follow: "#FF0033", like: "#FF0033", share: null },
+}[o.platform];
 const accent = hex(brand.accent, "accent");
 const ground = hex(brand.background, "background");
 const ink = hex(brand.text, "text");
@@ -85,7 +92,7 @@ for (const it of items) {
 }
 const allText = items.flatMap((i) => [i.name, i.role, i.label, i.keyword, i.handle, i.done]).filter(Boolean).join(" ");
 const font = cfg.font ?? {};
-if (NON_LATIN.test(allText) && !font.file && !font.local) {
+if (!look && NON_LATIN.test(allText) && !font.file && !font.local) {
   errors.push("this text is not in Latin letters: set font.file (a file in assets/fonts) or font.local (a font installed on this computer)");
 }
 if (errors.length) {
@@ -95,13 +102,21 @@ if (errors.length) {
 }
 if (contrast(ink, ground) < 4.5) console.log("[WARN] brand.text is hard to read on brand.background");
 
-const onAccent = contrast("#ffffff", accent) >= contrast("#111111", accent) ? "#ffffff" : "#111111";
-const face = font.file
+const button = platformColors ? PLATFORM.follow : accent;
+const onButton = platformColors ? "#FFFFFF" : contrast("#ffffff", accent) >= contrast("#111111", accent) ? "#ffffff" : "#111111";
+const tint = (type) => (platformColors ? (PLATFORM[type] ?? ink) : accent);
+const edge = platformColors ? (luminance(ground) > 0.5 ? "rgba(0,0,0,0.10)" : "rgba(255,255,255,0.16)") : accent;
+const doneFill = platformColors ? (look?.done ?? (luminance(ground) > 0.5 ? "#E7E9ED" : "#363636")) : "transparent";
+const heavy = look?.bold ?? 900;
+const medium = look?.weight ?? 700;
+const face = look
+  ? look.fontCss
+  : font.file
   ? `@font-face { font-family: "CtaFont"; src: url("${esc(font.file)}"); font-weight: 100 900; }`
   : font.local
     ? `@font-face { font-family: "CtaFont"; src: local("${esc(font.local)}"); font-weight: 100 900; }`
     : "";
-const family = face ? `"CtaFont", Inter, sans-serif` : `${font.family ? `"${esc(font.family)}", ` : ""}Inter, sans-serif`;
+const family = look ? `"${esc(look.family)}", Inter, sans-serif` : face ? `"CtaFont", Inter, sans-serif` : `${font.family ? `"${esc(font.family)}", ` : ""}Inter, sans-serif`;
 const fit = (text, base, room) => {
   const n = graphemes(text).length;
   return Math.max(28, Math.min(base, Math.floor(room / (n * (NON_LATIN.test(text) ? 0.74 : 0.6)))));
@@ -152,14 +167,14 @@ items.forEach((it, i) => {
   }
   const text = it.type === "comment" && it.keyword ? it.keyword : it.label;
   const letters = graphemes(text);
-  const size = fit(text, 56, 560);
+  const size = fit(text, 56, 400);
   const typed = it.type === "comment" && it.keyword;
   const words = typed
-    ? `<div class="copy">${it.label ? `<div class="small" style="font-size:${fit(it.label, 30, 560)}px">${esc(it.label)}</div>` : ""}<div class="big" style="font-size:${size}px">${letters.map((l, n) => `<span id="${id}-l${n}">${l === " " ? "&nbsp;" : esc(l)}</span>`).join("")}<i id="${id}-caret" class="caret"></i></div></div>`
+    ? `<div class="copy">${it.label ? `<div class="small" style="font-size:${fit(it.label, 30, 400)}px">${esc(it.label)}</div>` : ""}<div class="big" style="font-size:${size}px">${letters.map((l, n) => `<span id="${id}-l${n}">${l === " " ? "&nbsp;" : esc(l)}</span>`).join("")}<i id="${id}-caret" class="caret"></i></div></div>`
     : `<div class="copy"><div class="big" style="font-size:${size}px">${esc(text)}</div></div>`;
   const bits = it.type === "like" ? Array.from({ length: 8 }, (_, n) => `<b id="${id}-p${n}" class="bit"></b>`).join("") : "";
   const trail = it.type === "share" ? `<i id="${id}-t1" class="trail"></i><i id="${id}-t2" class="trail two"></i>` : "";
-  html.push(`${open}<div id="${id}-card" class="card"><div class="icon">${trail}<div id="${id}-icon" class="glyph ${it.type}">${ICON[it.type]}</div>${bits}</div>${words}</div></div>`);
+  html.push(`${open}<div id="${id}-card" class="card" style="--c:${tint(it.type)}"><div class="icon">${trail}<div id="${id}-icon" class="glyph ${it.type}">${ICON[it.type]}</div>${bits}</div>${words}</div></div>`);
   js.push(`tl.fromTo("${card}", { opacity: 0, y: 50, scale: 0.8 }, { opacity: 1, y: 0, scale: 1, duration: 0.4, ease: "back.out(1.8)" }, ${s});`);
   cue("card_pop", s);
   const hit = s + 0.55;
@@ -200,30 +215,30 @@ const scene = `<template>
     #root { position: relative; width: ${W}px; height: 1920px; overflow: hidden; pointer-events: none; font-family: ${family}; color: ${ink}; }
     #root .slot { position: absolute; left: 65px; right: 65px; display: flex; justify-content: center; }
     #root .slot:has(.tag) { justify-content: flex-start; }
-    #root .card { position: relative; display: flex; align-items: center; gap: 28px; height: 150px; padding: 0 46px 0 34px; border-radius: 40px; background: ${ground}; border: 3px solid ${accent}; box-shadow: 0 18px 50px rgba(0,0,0,0.45); }
+    #root .card { position: relative; display: flex; align-items: center; gap: 28px; height: 150px; padding: 0 46px 0 34px; border-radius: 40px; background: ${ground}; border: 3px solid ${edge}; box-shadow: 0 18px 50px rgba(0,0,0,0.45); }
     #root .icon { position: relative; width: 92px; height: 92px; flex: none; }
     #root .glyph, #root .glyph svg { width: 92px; height: 92px; display: block; overflow: visible; }
-    #root .line { fill: none; stroke: ${accent}; stroke-width: 3.5; stroke-linejoin: round; }
-    #root .fill, #root .dot { fill: ${accent}; }
+    #root .line { fill: none; stroke: var(--c); stroke-width: 3.5; stroke-linejoin: round; }
+    #root .fill, #root .dot { fill: var(--c); }
     #root .soft { opacity: 0.6; }
-    #root .bit { position: absolute; left: 39px; top: 39px; width: 14px; height: 14px; border-radius: 50%; background: ${accent}; opacity: 0; }
-    #root .trail { position: absolute; left: 0; top: 74px; width: 84px; height: 6px; border-radius: 3px; background: ${accent}; opacity: 0; rotate: -40deg; }
+    #root .bit { position: absolute; left: 39px; top: 39px; width: 14px; height: 14px; border-radius: 50%; background: var(--c); opacity: 0; }
+    #root .trail { position: absolute; left: 0; top: 74px; width: 84px; height: 6px; border-radius: 3px; background: var(--c); opacity: 0; rotate: -40deg; }
     #root .trail.two { left: 24px; top: 88px; width: 56px; }
-    #root .small { font-weight: 700; line-height: 1.3; opacity: 0.85; white-space: nowrap; }
-    #root .big { font-weight: 900; line-height: 1.25; white-space: nowrap; }
+    #root .small { font-weight: ${medium}; line-height: 1.3; opacity: 0.85; white-space: nowrap; }
+    #root .big { font-weight: ${heavy}; line-height: 1.25; white-space: nowrap; }
     #root .big span { opacity: 0; }
-    #root .caret { display: inline-block; width: 5px; height: 0.85em; margin-left: 6px; background: ${accent}; vertical-align: -0.08em; opacity: 0; }
+    #root .caret { display: inline-block; width: 5px; height: 0.85em; margin-left: 6px; background: var(--c); vertical-align: -0.08em; opacity: 0; }
     #root .tag { display: flex; align-items: stretch; gap: 24px; height: 150px; padding: 20px 44px 20px 24px; border-radius: 20px; background: ${ground}; box-shadow: 0 18px 50px rgba(0,0,0,0.45); }
     #root .bar { width: 10px; border-radius: 5px; background: ${accent}; transform-origin: 50% 0; }
     #root .who { display: flex; flex-direction: column; justify-content: center; }
-    #root .name { font-weight: 900; line-height: 1.2; white-space: nowrap; }
-    #root .role { font-weight: 700; line-height: 1.35; opacity: 0.85; white-space: nowrap; }
+    #root .name { font-weight: ${heavy}; line-height: 1.2; white-space: nowrap; }
+    #root .role { font-weight: ${medium}; line-height: 1.35; opacity: 0.85; white-space: nowrap; }
     #root .follow { height: 170px; padding: 0 34px 0 46px; }
-    #root .handle { font-weight: 700; white-space: nowrap; }
-    #root .btn { position: relative; width: 370px; height: 104px; border-radius: 52px; border: 3px solid ${accent}; overflow: hidden; }
-    #root .btn-bg { position: absolute; inset: -3px; background: ${accent}; }
-    #root .state { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-weight: 900; white-space: nowrap; }
-    #root .a { color: ${onAccent}; }
+    #root .handle { font-weight: ${medium}; white-space: nowrap; }
+    #root .btn { position: relative; width: 370px; height: 104px; border-radius: 52px; border: 3px solid ${platformColors ? "transparent" : accent}; background: ${doneFill}; overflow: hidden; }
+    #root .btn-bg { position: absolute; inset: -3px; background: ${button}; }
+    #root .state { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-weight: ${heavy}; white-space: nowrap; }
+    #root .a { color: ${onButton}; }
     #root .b { opacity: 0; }
     #root .ring { position: absolute; right: 149px; top: 15px; width: 140px; height: 140px; border-radius: 50%; border: 6px solid ${ink}; opacity: 0; }
   </style>

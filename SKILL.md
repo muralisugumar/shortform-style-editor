@@ -102,8 +102,9 @@ Include all 6 sections in your plan:
 1. **Content Summary & Matched Style:**
    - 2-sentence summary of the video + which of the 6 styles was chosen and why.
 2. **Visual & Typography Choices (Editable):**
-   - **Hook Banner:** Exact 2-line text + pill background color & text color (default per style, e.g., Yellow pill + Black text, or Red pill + White text — user can override, e.g., Orange bg + White text).
-   - **Captions:** Language chosen in Step 1, color (`White` or `Yellow`), position (`56%–64%`, see the safe zones in the style reference), font. For Tamil script use `Noto Sans Tamil` Bold, or `Tamil Sangam MN` on a Mac without it.
+   - **Look & Theme:** Read [references/looks.md](references/looks.md). Show 2-3 looks in dark and light on a frame from the user's own video, and let them choose a number and theme. Offer their saved look first if they have one.
+   - **Hook Banner:** Exact 2-line text, in the chosen look. If the user prefers the original style colors, use the pill colors listed for that style.
+   - **Captions:** Language chosen in Step 1, the key word to highlight in each caption (at most one), position (`56%–64%`, see the safe zones in the style reference), font from the chosen look. Every look has its own Tamil font. Without a look, use `Noto Sans Tamil` Bold for Tamil script.
    - **Camera Motion & Effects:** Where A-roll punch-ins (`1.0 -> 1.08x`), background blurs, B&W desaturation snaps, and white flashes will trigger.
 3. **Beat-by-Beat Storyboard (2–4s beats):**
    - Timestamp range, spoken line/caption, layout zone (Full A-roll / Upper-Third PiP / Split Cards / Full-Screen Graphic), and transition.
@@ -117,7 +118,7 @@ Include all 6 sections in your plan:
 5. **SFX & BGM Plan:**
    - Read [references/sfx-cue-map.md](references/sfx-cue-map.md) and list the BGM mood + key `earshot` SFX cues (`hook_slam`, `card_pop`, `bw_shock_hit`, `whip_pan`, etc.).
 6. **Name Tag & Action Buttons (optional, ask the user):**
-   - Read [references/name-tag-and-buttons.md](references/name-tag-and-buttons.md). Ask for the name, role, platform, handles and brand colours in this same message, or offer the user's saved details.
+   - Read [references/name-tag-and-buttons.md](references/name-tag-and-buttons.md). Ask for the name, role, platform and handles in this same message, or offer the user's saved details.
    - List each place where the speaker asks for a comment, share, like, save, follow or subscribe, with its time, and suggest which should get an animated button.
    - The user can skip any part. Never show a button for something the speaker did not ask for, unless the user wants it.
 
@@ -156,7 +157,7 @@ Once the plan is approved:
 node $SKILL/scripts/check_captions.mjs work/captions.json --height 1920 --duration <video_seconds>
 ```
 
-Build the captions composition from this file. Fix every `[FAIL]` and run it again after any caption change. **Do not export until it prints `CAPTIONS_OK=true`.**
+Apply the chosen look first (`look.mjs apply`, see [references/looks.md](references/looks.md)), then build the captions composition from this file with its classes. Fix every `[FAIL]` and run it again after any caption change. **Do not export until it prints `CAPTIONS_OK=true`.**
 
 Follow the `hyperframes` and `hyperframes-cli` skills:
 

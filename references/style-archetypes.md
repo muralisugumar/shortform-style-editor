@@ -13,6 +13,8 @@ All 6 archetypes share a **9:16 vertical (`1080×1920` or `2160×3840`)** layout
 | **Lower-Middle / Bottom** | `40% – 100%` | Presenter anchor (head/eyes at `42%–50%` from top) + **burned-in captions** at `56%–64%` height (2–5 words per beat, centered, dark drop-shadow/outline). |
 | **Persistent CTA Pin** | `60.5% – 65%` | While it is on screen, captions use one line at `55%–59.5%` so the two never touch. Optional pinned line (e.g., `Comment "Nuke" for the full video link.`) or hook-phase subscribe pill (`Nuke it | Subscribe`). |
 
+**Colours and fonts:** if the user chose a look from [looks.md](looks.md), it replaces the hook banner and caption colours listed for each style below.
+
 **Caption safe area (Instagram and YouTube buttons):**
 - The bottom edge of captions and the CTA pin never goes below `65%` (`y 1248` on a 1920 px frame, `y 2496` on 3840). Below that, the app's own caption and buttons cover the text.
 - Keep captions at least `6%` from the left and right edges.
