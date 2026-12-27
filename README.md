@@ -79,6 +79,7 @@ Works in English and Tamil, including a mix of both, with fonts included. Other 
      3. **Drop your own file into `assets/`**
    - **SFX & BGM Plan** mapped by action and emotion.
    - **Look & Theme:** choose from seven looks in a dark or light theme, previewed on a frame of your own video. Mix fonts and colours, or use your own.
+   - **Motion Graphics:** counters, comparisons, steps, checklists, bar charts, percentage rings, flows and phone screens, made from what you say and previewed on your own video. Keep, change or skip each one.
    - **Name Tag & Action Buttons** (optional): the agent asks for your name, role and handles, then adds animated comment, share, like, save and follow/subscribe buttons where you ask for them in the video, in platform or brand colours. Nothing is preset, and your details are never stored in this repository.
 5. **Tweak via Chat:**
    Ask for any changes before rendering—for example:
@@ -103,6 +104,7 @@ shortform-style-editor/
 │   ├── looks.json                 # Colours, fonts and themes
 │   └── fonts/                     # English and Tamil fonts with their licences
 ├── references/
+│   ├── graphics.md                # Eight motion graphics: when to use them, choosing, building
 │   ├── cover.md                   # Choosing the shot, four cover layouts, checks
 │   ├── style-archetypes.md        # 6 style blueprints & 9:16 safe-zone rules
 │   ├── looks.md                   # Seven looks, dark and light themes, key word rule
@@ -111,6 +113,7 @@ shortform-style-editor/
 └── scripts/
     ├── check_dependencies.sh      # Verifies binaries and companion skills
     ├── remap_transcript.mjs       # Moves corrected word timings onto the cut video
+    ├── build_graphics.mjs         # Builds the motion graphics from the spoken words and numbers
     ├── cover.mjs                  # Finds clear frames and builds the cover image
     ├── look.mjs                   # Previews and applies a look
     ├── build_cta.mjs              # Builds the name tag and animated action buttons

@@ -109,6 +109,7 @@ Include all 6 sections in your plan:
    - **Captions:** Language chosen in Step 1, the key word to highlight in each caption (at most one), position (`56%–64%`, see the safe zones in the style reference), font from the chosen look, which covers English and Tamil. For other scripts, see [references/looks.md](references/looks.md).
    - **Camera Motion & Effects:** Where A-roll punch-ins (`1.0 -> 1.08x`), background blurs, B&W desaturation snaps, and white flashes will trigger.
 3. **Beat-by-Beat Storyboard (2–4s beats):**
+   - **Motion graphics:** Read [references/graphics.md](references/graphics.md). List the moments worth showing as a counter, comparison, steps, checklist, bars, ring, flow or phone screen, with the time and spoken line. Preview them on a frame of the user's own video and let them keep, change or skip each one by number.
    - Timestamp range, spoken line/caption, layout zone (Full A-roll / Upper-Third PiP / Split Cards / Full-Screen Graphic), and transition.
 4. **Stock Video & Image Shopping List (with Ratios & Sourcing Options):**
    For every external video/image needed, list:
@@ -116,7 +117,7 @@ Include all 6 sections in your plan:
    - **Visual Description** (what it should look like)
    - **Required Aspect Ratio** (`16:9` for top PiP cards, `9:16` for full-screen B-roll, `1:1` for comparison/product cards)
    - **Sourcing Choice:** Ask the user whether to **(a) download automatically**, **(b) generate with AI (`media-use` or the `image` skill, whichever is installed and set up)**, or **(c) use files they place in `assets/`**.
-   *(Note: UI mockups, price tags, gauges, bar/donut charts, and flow diagrams are built directly in HyperFrames vector HTML/CSS/SVG.)*
+   *(Note: counters, comparisons, steps, checklists, bar charts, percentage rings, flows and phone screens come from `scripts/build_graphics.mjs`. Anything else, such as price tags or gauges, is built directly in HyperFrames vector HTML/CSS/SVG in the chosen look.)*
 5. **SFX & BGM Plan:**
    - Read [references/sfx-cue-map.md](references/sfx-cue-map.md) and list the BGM mood + key `earshot` SFX cues (`hook_slam`, `card_pop`, `bw_shock_hit`, `whip_pan`, etc.).
 6. **Name Tag & Action Buttons (optional, ask the user):**
@@ -164,7 +165,7 @@ Apply the chosen look first (`look.mjs apply`, see [references/looks.md](referen
 Follow the `hyperframes` and `hyperframes-cli` skills:
 
 1. Scaffold or update the HyperFrames project (`index.html`, `compositions/`, `assets/`, `hyperframes.json`) with `9:16` (`1080x1920`, `30fps` or matching source).
-2. Implement all safe-zone layouts, animated SVG/HTML UI mockups & charts, GSAP camera motions, B&W desaturation keyframes, and synced captions.
+2. Build the approved motion graphics with `scripts/build_graphics.mjs` as described in [references/graphics.md](references/graphics.md), and fix every `[FAIL]`. Then implement the safe-zone layouts, any custom graphics, GSAP camera motions, B&W desaturation keyframes, and synced captions.
 3. If the user approved a name tag, buttons or an ending, build them with `scripts/build_cta.mjs` as described in [references/name-tag-and-buttons.md](references/name-tag-and-buttons.md). Fix every `[FAIL]`.
 4. Run quality gates:
    ```bash
