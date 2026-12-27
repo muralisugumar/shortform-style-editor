@@ -46,7 +46,7 @@ On launch, the skill runs `scripts/check_dependencies.sh` to verify your setup a
 - **`yt-dlp-broll`** — Downloading and trimming B-roll clips
 - **`image`** (optional) for AI images, or drop your own files into `assets/`
 
-Tamil and Tanglish transcription downloads a Whisper model on first use (`medium` is 1.5 GB). Transcription runs on your computer.
+Works in English and Tamil, including a mix of both, with fonts included. Other languages can be transcribed too, but need a font for their script. Transcription downloads a speech model on first use (about 0.5 GB for English, 1.5 GB for other languages) and runs on your computer.
 
 ---
 
@@ -66,7 +66,7 @@ Tamil and Tanglish transcription downloads a Whisper model on first use (`medium
 ## How to Use
 
 1. **Share a raw video** (e.g., place it in `source/raw.mp4` and ask your agent: *"Edit this video using shortform-style-editor"*).
-2. **Choose the caption language and correct the transcript:** Tamil script, Tanglish, English, or as spoken.
+2. **Choose the caption language and correct the transcript:** as spoken, or translated.
 3. **Approve the cuts:** the agent lists pauses, fillers and repeated takes before removing anything.
 4. **Review the Interactive Edit Plan:**
    The agent will inspect the video and reply with:
@@ -101,7 +101,7 @@ shortform-style-editor/
 ├── LICENSE                        # MIT License
 ├── assets/
 │   ├── looks.json                 # Colours, fonts and themes
-│   └── fonts/                     # Tamil and English fonts with their licences
+│   └── fonts/                     # English and Tamil fonts with their licences
 ├── references/
 │   ├── cover.md                   # Choosing the shot, four cover layouts, checks
 │   ├── style-archetypes.md        # 6 style blueprints & 9:16 safe-zone rules

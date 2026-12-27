@@ -1,13 +1,13 @@
 ---
 name: shortform-style-editor
-description: Interactive short-form vertical (9:16) video editor that ingests a raw source video, understands its content and emotional arc, matches it to one of 6 proven creator editing styles, presents an editable plan (colors, captions, stock video/image shopping list with ratios, camera motions, effects, and earshot SFX), transcribes Tamil, Tanglish or English, cuts pauses and retakes with approval, sources or generates assets, builds a HyperFrames project, opens the live editor/preview for final tweaks, and exports the final MP4 with a cover image and post copy. Use whenever the user shares a raw video to edit, asks to edit a reel/short in their reference style, or wants an interactive AI video-editing workflow.
+description: Interactive short-form vertical (9:16) video editor that ingests a raw source video, understands its content and emotional arc, matches it to one of 6 proven creator editing styles, presents an editable plan (colors, captions, stock video/image shopping list with ratios, camera motions, effects, and earshot SFX), transcribes English, Tamil or mixed speech (and other languages), cuts pauses and retakes with approval, sources or generates assets, builds a HyperFrames project, opens the live editor/preview for final tweaks, and exports the final MP4 with a cover image and post copy. Use whenever the user shares a raw video to edit, asks to edit a reel/short in their reference style, or wants an interactive AI video-editing workflow.
 ---
 
 # Shortform Style Editor
 
 Turn a raw talking-head video (`source/*.mp4` or `.mov`) into a polished 9:16 short-form explainer using an **interactive, plan-first workflow**: understand the video -> correct the transcript -> approve the cuts -> propose a customizable Edit Plan & Asset List -> source/generate assets + `earshot` SFX -> build in **HyperFrames** -> open the live editor/preview for final tweaks -> export with cover and post copy.
 
-**This skill is for anyone.** Never assume the user's name, role, handle, brand colours or platform. Ask while editing.
+**This skill is for anyone, in any language.** Never assume the user's name, role, handle, brand colours, platform or language. Ask while editing. Talk to the user in the language they write in. English and Tamil are fully supported, with fonts included.
 
 Keep the raw file untouched. Working files go in `work/`, final files in `export/`. Write no em dashes in captions, banners or post copy.
 
@@ -40,18 +40,20 @@ When the user shares a raw video (or points to a `source/` file):
    ffprobe -v error -show_entries format=duration:stream=codec_type,width,height,r_frame_rate -of default=noprint_wrappers=1 "<source_video>"
    ```
 2. **Ask two things together, only if the user has not already said:**
-   - **Spoken language:** Tamil, Tanglish (Tamil mixed with English), English, or other.
-   - **Caption language for this video:** Tamil script, Tanglish (Tamil in English letters), English translation, or as spoken (Tamil and English each in their own script). Never assume English.
-3. **Transcribe in the spoken language.** Always pass the model and language. The HyperFrames default (`small.en`) silently turns other languages into English.
+   - **Spoken language:** English, Tamil, a mix (such as Tamil with English words), or another language.
+   - **Caption language for this video:** the same as spoken, or a translation. For a mix, also ask whether each word keeps its own script or everything is written in English letters. Never assume a language.
+3. **Transcribe in the spoken language.** Always pass the model, because the HyperFrames default (`small.en`) understands only English and silently turns other languages into English.
    ```bash
-   # Tamil or Tanglish
-   npx hyperframes transcribe "<source_video>" --engine whisper --model medium --language ta --json
    # English
    npx hyperframes transcribe "<source_video>" --model small.en --json
+   # Any other language, with its code: ta Tamil, hi Hindi, te Telugu, ml Malayalam, kn Kannada
+   npx hyperframes transcribe "<source_video>" --engine whisper --model medium --language <code> --json
+   # A mix of two languages, or not sure
+   npx hyperframes transcribe "<source_video>" --engine whisper --model medium --json
    ```
-   - Tell the user the download size before the first run: `medium` is 1.5 GB, `large-v3` is 3.1 GB. Use `large-v3` when `medium` makes many mistakes.
-   - `--language ta` can drop English phrases. For Tanglish, look for gaps where the speaker is clearly talking. If you find any, run again without `--language` and fill them in.
-   - Never use a model ending in `.en` for Tamil or Tanglish.
+   - Tell the user the download size before the first run: `small.en` is about 0.5 GB, `medium` is 1.5 GB, `large-v3` is 3.1 GB. For any language, use a larger model when there are many mistakes (`medium.en` for English, `large-v3` for the rest).
+   - Models ending in `.en` are for English speech only.
+   - For a mix, `--language` can drop words from the other language. Look for gaps where the speaker is clearly talking, and compare with a run using `--language` for the main language.
    - Copy the result (its path is in the JSON output) to `work/transcript.json`, because the next run overwrites it.
 4. **Correct the transcript with the user.** Show it in short timestamped lines and mark words you are unsure of, especially names, brands and numbers. **Wait for corrections.** Save as `work/transcript.corrected.json`, changing text only and keeping one timed entry per word.
 5. **Understand the content:**
@@ -62,11 +64,11 @@ When the user shares a raw video (or points to a `source/` file):
 
 ## Step 1B: Cut Pauses & Retakes (with approval)
 
-1. List what you would remove: dead air at the start, pauses longer than `0.7s`, filler words, false starts and repeated takes. For a repeated line, keep the best take and say why. Keep pauses that carry emotion or set up a punchline.
+1. List what you would remove: dead air at the start, pauses longer than `0.7s`, filler words (such as "um", "uh" and "you know" in English, or "அது வந்து" in Tamil, only where they carry no meaning), false starts and repeated takes. For a repeated line, keep the best take and say why. Keep pauses that carry emotion or set up a punchline.
 2. The cut tool always ends the video at the last spoken word. First, make the last word's `end` in `work/transcript.corrected.json` about `0.4s` later (never past the source length) so the ending can breathe. Then preview the cut without changing any video:
    ```bash
    node $MEDIA/transcript-cut.mjs --input "<source_video>" --transcript work/transcript.corrected.json \
-     --remove "0-0.35,12.41-15.02" --remove-fillers "um,uh" --cut-silence 0.7 --plan > work/segments.json
+     --remove "0-0.35,12.41-15.02" --remove-fillers "<filler words in the spoken language>" --cut-silence 0.7 --plan > work/segments.json
    ```
 3. Show a table of removed parts (time, words, reason) with the length before and after. **Wait for approval.** The user can keep any part, or skip cutting completely.
 4. Make the cut from the approved segments, then move the corrected transcript onto the new timing:
@@ -104,7 +106,7 @@ Include all 6 sections in your plan:
 2. **Visual & Typography Choices (Editable):**
    - **Look & Theme:** Read [references/looks.md](references/looks.md). Show 2-3 looks in dark and light on a frame from the user's own video, and let them choose a number and theme. Offer their saved look first if they have one.
    - **Hook Banner:** Exact 2-line text, in the chosen look. If the user prefers the original style colors, use the pill colors listed for that style.
-   - **Captions:** Language chosen in Step 1, the key word to highlight in each caption (at most one), position (`56%–64%`, see the safe zones in the style reference), font from the chosen look. Every look has its own Tamil font. Without a look, use `Noto Sans Tamil` Bold for Tamil script.
+   - **Captions:** Language chosen in Step 1, the key word to highlight in each caption (at most one), position (`56%–64%`, see the safe zones in the style reference), font from the chosen look, which covers English and Tamil. For other scripts, see [references/looks.md](references/looks.md).
    - **Camera Motion & Effects:** Where A-roll punch-ins (`1.0 -> 1.08x`), background blurs, B&W desaturation snaps, and white flashes will trigger.
 3. **Beat-by-Beat Storyboard (2–4s beats):**
    - Timestamp range, spoken line/caption, layout zone (Full A-roll / Upper-Third PiP / Split Cards / Full-Screen Graphic), and transition.
@@ -148,9 +150,9 @@ Once the plan is approved:
 [{ "start": 0.2, "end": 1.6, "text": "2 to 5 words", "top": 1075, "bottom": 1200 }]
 ```
 
-- 2-5 words per caption and at most 3 seconds on screen. Tamil words are long, so 2-3 is usually right.
+- 2-5 words per caption and at most 3 seconds on screen. Aim for 3-5 in English and 2-3 in languages with long words, such as Tamil.
 - Break at a pause or the end of a sentence. Never split a name or a number from its unit.
-- For English captions of Tamil speech, translate full sentences first, then split them across the time that sentence is spoken.
+- For translated captions, translate full sentences first, then split them across the time that sentence is spoken.
 - `top` and `bottom` are the real pixel edges of the caption block in the frame. Measure them after the first build and update the file.
 
 ```bash
@@ -170,7 +172,7 @@ Follow the `hyperframes` and `hyperframes-cli` skills:
    npx hyperframes check --json
    npx hyperframes snapshot
    ```
-   Inspect snapshot PNGs to verify captions never cover the presenter's face, never overlap the CTA pin, name tag or action buttons, match the positions in `work/captions.json`, and that Tamil letters are drawn correctly with no empty boxes. Check that all upper-third graphics fit cleanly.
+   Inspect snapshot PNGs to verify captions never cover the presenter's face, never overlap the CTA pin, name tag or action buttons, match the positions in `work/captions.json`, and that every letter is drawn correctly with no empty boxes, in every script used. Check that all upper-third graphics fit cleanly.
 5. **Open the HyperFrames Editor / Preview** for the user:
    ```bash
    npx hyperframes preview --background

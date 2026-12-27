@@ -62,7 +62,7 @@ function css(l, scope) {
     : `background: ${l.accent}; color: ${l.onAccent}; border-radius: 20px;`;
   return `${scope} .look-hook, ${scope} .look-cap { font-family: "${l.family}", sans-serif; font-weight: ${l.weight}; color: ${l.text}; text-align: center; line-height: 1.3; }
 ${scope} .look-hook { font-size: 84px; ${clear ? "text-shadow: 0 4px 18px rgba(0,0,0,0.75);" : `display: inline-block; background: ${hookCard}; border-radius: 34px; padding: 18px 36px 28px; box-shadow: 0 16px 44px rgba(0,0,0,0.28);`} }
-${scope} .look-pill { display: inline-block; font-weight: ${l.bold}; line-height: 1.6; padding: 0 36px; text-shadow: none; ${pill} }
+${scope} .look-pill { display: inline-block; font-weight: ${l.bold}; line-height: 1.6; margin-top: 12px; padding: 0 36px; text-shadow: none; ${pill} }
 ${scope} .look-cap { display: inline-block; font-size: 76px; ${clear ? "text-shadow: 0 0 5px rgba(0,0,0,0.9), 0 5px 20px rgba(0,0,0,0.8);" : `background: ${capCard}; border-radius: 26px; padding: 12px 32px; box-shadow: 0 12px 36px rgba(0,0,0,0.28);`} }
 ${scope} .look-key { display: inline-block; font-weight: ${l.bold}; line-height: 1.35; ${key} }`;
 }

@@ -1,6 +1,8 @@
 # Looks & Themes
 
-Fonts, highlight colours and the dark or light theme for the hook banner, captions and buttons. `assets/looks.json` holds the values and `scripts/look.mjs` applies them. Every font covers Tamil and English and ships with the skill.
+Fonts, highlight colours and the dark or light theme for the hook banner, captions and buttons. `assets/looks.json` holds the values and `scripts/look.mjs` applies them. Every look works in English and Tamil, alone or mixed in one line, and the fonts ship with the skill.
+
+**Other scripts** (Hindi, Telugu, Arabic and so on) fall back to a font on the user's computer, so the text shows but the style is plainer. Tell the user, check the preview for empty boxes, and suggest a font for that script.
 
 ## 1. Let the user choose from their own video
 

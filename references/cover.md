@@ -39,7 +39,7 @@ node $SKILL/scripts/cover.mjs face work/cover/frames/07.jpg --box 0.30,0.25,0.40
 
 ## 2. Title and layout
 
-Suggest three titles of 2 to 6 words in the caption language. A title must be true to the video and should add curiosity, not repeat the first caption.
+Suggest three titles of 2 to 6 words in the caption language, whatever it is. A title must be true to the video and should add curiosity, not repeat the first caption.
 
 | Layout | Suits | Needs |
 | :--- | :--- | :--- |

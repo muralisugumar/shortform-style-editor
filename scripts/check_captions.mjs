@@ -10,7 +10,7 @@ const MAX_SECONDS = 3;
 const MIN_SECONDS = 0.35;
 const LOWEST = 0.65; // caption bottom edge, share of frame height
 const HIGHEST = 0.14;
-const LONG_LINE = 34; // visible characters, so long Tamil words are noticed
+const LONG_LINE = 34; // visible characters, for languages with long words
 
 const { values: o, positionals } = parseArgs({
   allowPositionals: true,

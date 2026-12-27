@@ -24,9 +24,9 @@ After the user answers, offer: "Save these for next time?" Include the chosen lo
 
 ## 2. Find the requests in the transcript
 
-Show a button **only when the speaker really asks**. Search `work/transcript.cut.json` (or the corrected transcript if nothing was cut) for these words, then read the full sentence:
+Show a button **only when the speaker really asks**. Search `work/transcript.cut.json` (or the corrected transcript if nothing was cut) for a request like these, then read the full sentence. For another language, look for the same meaning:
 
-| Button | English | Tamil / Tanglish |
+| Button | English | Tamil, or mixed with English |
 | :--- | :--- | :--- |
 | `comment` | comment, tell me below | கமெண்ட், கமென்ட், கருத்து, comment pannunga |
 | `share` | share, send this to | ஷேர், பகிருங்கள், அனுப்புங்க, share pannunga |
@@ -74,11 +74,11 @@ Write `work/cta.json` with the user's answers. Leave out any part they skipped:
 }
 ```
 
-- `look` supplies the font, theme and card colours, and covers Tamil and English. It comes from [looks.md](looks.md).
+- `look` supplies the font, theme and card colours, and covers English and Tamil. It comes from [looks.md](looks.md).
 - `platform` gives Follow and Share Instagram blue, Subscribe YouTube red, and Like a red heart. Use the colours only, never the platforms' logos.
 - For the user's own colours, set `"button_colors": "brand"` and add `"brand": { "accent": "<#hex>", "background": "<#hex>", "text": "<#hex>" }`.
 
-Without a look, `brand` is required, and `font` can be `{ "family": "<bundled font>" }`. For non-Latin text, set `font` to `{ "file": "assets/fonts/<font file>" }`, or `{ "local": "Tamil Sangam MN" }` for a font already on this computer.
+Without a look, `brand` is required, and `font` can be `{ "family": "<bundled font>" }`. For non-Latin text, set `font` to `{ "file": "assets/fonts/<font file>" }`, or `{ "local": "<exact font name>" }` for a font already on this computer.
 
 ```bash
 node $SKILL/scripts/build_cta.mjs work/cta.json --platform instagram --out <project>/compositions/cta.html --sfx work/cta_sfx.json
