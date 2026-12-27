@@ -7,6 +7,8 @@ description: Interactive short-form vertical (9:16) video editor that ingests a 
 
 Turn a raw talking-head video (`source/*.mp4` or `.mov`) into a polished 9:16 short-form explainer using an **interactive, plan-first workflow**: understand the video -> correct the transcript -> approve the cuts -> propose a customizable Edit Plan & Asset List -> source/generate assets + `earshot` SFX -> build in **HyperFrames** -> open the live editor/preview for final tweaks -> export with cover and post copy.
 
+**This skill is for anyone.** Never assume the user's name, role, handle, brand colours or platform. Ask while editing.
+
 Keep the raw file untouched. Working files go in `work/`, final files in `export/`. Write no em dashes in captions, banners or post copy.
 
 In every command below, `SKILL=~/.agents/skills/shortform-style-editor` and `MEDIA=~/.agents/skills/media-use/scripts`.
@@ -95,7 +97,7 @@ Read [references/style-archetypes.md](references/style-archetypes.md) and match 
 
 **STOP and present the full Edit Plan in chat before building or downloading anything.** Keep it scannable so the user can reply with tweaks (e.g., *"use orange background with white text for the hook"*, *"skip the YouTube end-card"*, *"I'll drop my own b-roll in assets/"*).
 
-Include all 5 sections in your plan:
+Include all 6 sections in your plan:
 
 1. **Content Summary & Matched Style:**
    - 2-sentence summary of the video + which of the 6 styles was chosen and why.
@@ -114,6 +116,10 @@ Include all 5 sections in your plan:
    *(Note: UI mockups, price tags, gauges, bar/donut charts, and flow diagrams are built directly in HyperFrames vector HTML/CSS/SVG.)*
 5. **SFX & BGM Plan:**
    - Read [references/sfx-cue-map.md](references/sfx-cue-map.md) and list the BGM mood + key `earshot` SFX cues (`hook_slam`, `card_pop`, `bw_shock_hit`, `whip_pan`, etc.).
+6. **Name Tag & Action Buttons (optional, ask the user):**
+   - Read [references/name-tag-and-buttons.md](references/name-tag-and-buttons.md). Ask for the name, role, platform, handles and brand colours in this same message, or offer the user's saved details.
+   - List each place where the speaker asks for a comment, share, like, save, follow or subscribe, with its time, and suggest which should get an animated button.
+   - The user can skip any part. Never show a button for something the speaker did not ask for, unless the user wants it.
 
 Wait for the user's approval or requested edits, and update the plan accordingly.
 
@@ -156,14 +162,15 @@ Follow the `hyperframes` and `hyperframes-cli` skills:
 
 1. Scaffold or update the HyperFrames project (`index.html`, `compositions/`, `assets/`, `hyperframes.json`) with `9:16` (`1080x1920`, `30fps` or matching source).
 2. Implement all safe-zone layouts, animated SVG/HTML UI mockups & charts, GSAP camera motions, B&W desaturation keyframes, and synced captions.
-3. Run quality gates:
+3. If the user approved a name tag, buttons or an ending, build them with `scripts/build_cta.mjs` as described in [references/name-tag-and-buttons.md](references/name-tag-and-buttons.md). Fix every `[FAIL]`.
+4. Run quality gates:
    ```bash
    npx hyperframes lint
    npx hyperframes check --json
    npx hyperframes snapshot
    ```
-   Inspect snapshot PNGs to verify captions never cover the presenter's face, never overlap the CTA pin, match the positions in `work/captions.json`, and that Tamil letters are drawn correctly with no empty boxes. Check that all upper-third graphics fit cleanly.
-4. **Open the HyperFrames Editor / Preview** for the user:
+   Inspect snapshot PNGs to verify captions never cover the presenter's face, never overlap the CTA pin, name tag or action buttons, match the positions in `work/captions.json`, and that Tamil letters are drawn correctly with no empty boxes. Check that all upper-third graphics fit cleanly.
+5. **Open the HyperFrames Editor / Preview** for the user:
    ```bash
    npx hyperframes preview --background
    ```
@@ -180,6 +187,7 @@ When the user confirms they are ready to export:
    ```bash
    npx hyperframes render --quality delivery -o export/final.mp4
    ```
+   If the ending differs for Instagram and YouTube, export one file for each as described in the name tag and buttons reference, and run every check on both.
 2. Run the final check and fix anything marked `[FAIL]`:
    ```bash
    node $SKILL/scripts/check_export.mjs export/final.mp4 --max-seconds 90
@@ -191,4 +199,4 @@ When the user confirms they are ready to export:
    - Instagram caption: hook line, 1-2 useful lines, one CTA, 3-5 specific hashtags.
    - YouTube Shorts: a title under 60 characters and a 2-line description.
    - Use the caption language of the video unless the user asks for another. Use only facts from the video.
-6. Give the user the paths of `final.mp4`, `cover.jpg` and `post.md`, with the check results.
+6. Give the user the paths of the final video or videos, `cover.jpg` and `post.md`, with the check results.

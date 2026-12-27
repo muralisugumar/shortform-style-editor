@@ -78,6 +78,7 @@ Tamil and Tanglish transcription downloads a Whisper model on first use (`medium
      2. **Generate with AI**
      3. **Drop your own file into `assets/`**
    - **SFX & BGM Plan** mapped by action and emotion.
+   - **Name Tag & Action Buttons** (optional): the agent asks for your name, role, handles and brand colours, then adds animated comment, share, like, save and follow/subscribe buttons where you ask for them in the video. Nothing is preset, and your details are never stored in this repository.
 5. **Tweak via Chat:**
    Ask for any changes before rendering—for example:
    - *"Use an orange background with white text for the hook banner."*
@@ -99,10 +100,12 @@ shortform-style-editor/
 ├── LICENSE                        # MIT License
 ├── references/
 │   ├── style-archetypes.md        # 6 style blueprints & 9:16 safe-zone rules
+│   ├── name-tag-and-buttons.md    # Questions to ask, trigger words, timing and build steps
 │   └── sfx-cue-map.md             # Action × Emotion SFX cues & ffmpeg mixing rules
 └── scripts/
     ├── check_dependencies.sh      # Verifies binaries and companion skills
     ├── remap_transcript.mjs       # Moves corrected word timings onto the cut video
+    ├── build_cta.mjs              # Builds the name tag and animated action buttons
     ├── check_captions.mjs         # Caption length, timing and safe-area check
     └── check_export.mjs           # Final MP4 check: size, audio, loudness, last frame
 ```

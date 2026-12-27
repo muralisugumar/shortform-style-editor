@@ -19,6 +19,7 @@ Use **`earshot`** to generate all one-shot SFX and **`ffmpeg`** to place them at
 | `shatter_vfx` | Product/object shatters on dramatic claim | Surprise, collapse | `"a crisp glass and plastic shatter"` | `0 ms` |
 | `cash_swoop` | Dollar bills fly across frame | Scale, wealth | `"a fast fluttering paper whoosh"` | `-50 ms` |
 | `whip_pan` | Horizontal swipe or PiP swap | Fast pacing | `"a crisp fast air whoosh"` / `send/swoosh` | `-60 ms` (bridge cut) |
+| `follow_chime` | Follow or Subscribe button changes to done | Reward, warm finish | `"a soft bright success chime"` | `0 ms` (just after the tap) |
 | `flash_cut` | 2-frame white flash transition | Chapter reset | `"a quick camera shutter flash"` / `success/shutter` | `0 ms` |
 
 ---
