@@ -10,8 +10,14 @@ All 6 archetypes share a **9:16 vertical (`1080×1920` or `2160×3840`)** layout
 | :--- | :--- | :--- |
 | **Top Zone** | `0% – 18%` | Hook headline (white line 1 + bold red or yellow pill line 2) and concept badges (`"FREE"`, `Zero Price Effect`, `Default Bias`). |
 | **Upper-Middle Zone** | `15% – 48%` | Floating proof: side-by-side comparison cards, framed PiP B-roll/UI mockups, gauges, icon grids, or over-shoulder product PNGs. **Never cover the presenter's face.** |
-| **Lower-Middle / Bottom** | `40% – 100%` | Presenter anchor (head/eyes at `42%–50%` from top) + **burned-in captions** at `70%–82%` height (2–5 words per beat, centered, dark drop-shadow/outline). |
-| **Persistent CTA Pin** | `~68% – 75%` | Optional pinned line (e.g., `Comment "Nuke" for the full video link.`) or hook-phase subscribe pill (`Nuke it | Subscribe`). |
+| **Lower-Middle / Bottom** | `40% – 100%` | Presenter anchor (head/eyes at `42%–50%` from top) + **burned-in captions** at `56%–64%` height (2–5 words per beat, centered, dark drop-shadow/outline). |
+| **Persistent CTA Pin** | `60.5% – 65%` | While it is on screen, captions use one line at `55%–59.5%` so the two never touch. Optional pinned line (e.g., `Comment "Nuke" for the full video link.`) or hook-phase subscribe pill (`Nuke it | Subscribe`). |
+
+**Caption safe area (Instagram and YouTube buttons):**
+- The bottom edge of captions and the CTA pin never goes below `65%` (`y 1248` on a 1920 px frame, `y 2496` on 3840). Below that, the app's own caption and buttons cover the text.
+- Keep captions at least `6%` from the left and right edges.
+- If captions would cover the presenter's mouth or eyes, first move or scale the A-roll so the face sits higher. If that is not possible, place captions above the head for that shot. Never move them below `65%`.
+- The background video still fills the whole frame. These limits are for text only.
 
 ---
 
@@ -48,7 +54,7 @@ All 6 archetypes share a **9:16 vertical (`1080×1920` or `2160×3840`)** layout
 ### 2. Investigative Exposé (*Dual-Host Documentary + B&W Tension Hits*)
 - **Best for:** Scams, dark patterns, consumer warnings, high-stakes exposés funneling to YouTube.
 - **Hook Banner:** White text + **Red Pill** (`Loan Apps` / `Run a Mafia`).
-- **Captions:** White sans-serif + persistent `Comment "<Keyword>" for the full video link.` pinned at `~68%`.
+- **Captions:** White sans-serif + persistent `Comment "<Keyword>" for the full video link.` pinned at `60.5%–65%`.
 - **Signature Visuals:**
   - Dual-host A-roll cuts in the same studio.
   - Big bold animated stat counter (`₹6,607 → ₹9,786`) + colorful **speedometer arc gauge** (`CIBIL Score`) over blurred A-roll.

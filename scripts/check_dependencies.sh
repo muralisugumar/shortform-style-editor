@@ -24,6 +24,23 @@ for bin in ffmpeg ffprobe node npx earshot; do
   fi
 done
 
+if command -v ffmpeg >/dev/null 2>&1; then
+  if ffmpeg -hide_banner -h full 2>/dev/null | grep -c -- "-fps_mode" >/dev/null; then
+    echo "[OK]   ffmpeg is new enough for cutting"
+  else
+    echo "[MISS] FFmpeg 5.1 or newer is needed for cutting (macOS: brew upgrade ffmpeg)"
+    missing_bins+=("ffmpeg5.1")
+  fi
+fi
+
+if command -v node >/dev/null 2>&1; then
+  node_major="$(node -p 'process.versions.node.split(".")[0]')"
+  if [ "$node_major" -lt 22 ]; then
+    echo "[MISS] Node.js 22 or newer (found $node_major)"
+    missing_bins+=("node22")
+  fi
+fi
+
 echo ""
 missing_skills=()
 for skill in "${REQUIRED_SKILLS[@]}"; do
@@ -34,6 +51,17 @@ for skill in "${REQUIRED_SKILLS[@]}"; do
     missing_skills+=("$skill")
   fi
 done
+
+if [ -f "${SKILLS_DIR}/media-use/SKILL.md" ] && [ ! -f "${SKILLS_DIR}/media-use/scripts/transcript-cut.mjs" ]; then
+  echo "[MISS] media-use is too old: transcript-cut.mjs is missing"
+  missing_skills+=("media-use-update")
+fi
+
+if [ -f "${SKILLS_DIR}/image/SKILL.md" ]; then
+  echo "[OK]   optional skill: image"
+else
+  echo "[INFO] optional skill not installed: image (you can supply your own images)"
+fi
 
 echo ""
 if [ ${#missing_bins[@]} -eq 0 ] && [ ${#missing_skills[@]} -eq 0 ]; then

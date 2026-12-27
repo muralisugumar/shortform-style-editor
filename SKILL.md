@@ -1,11 +1,15 @@
 ---
 name: shortform-style-editor
-description: Interactive short-form vertical (9:16) video editor that ingests a raw source video, understands its content and emotional arc, matches it to one of 6 proven creator editing styles, presents an editable plan (colors, captions, stock video/image shopping list with ratios, camera motions, effects, and earshot SFX), sources or generates assets, builds a HyperFrames project, opens the live editor/preview for final tweaks, and exports the final MP4. Use whenever the user shares a raw video to edit, asks to edit a reel/short in their reference style, or wants an interactive AI video-editing workflow.
+description: Interactive short-form vertical (9:16) video editor that ingests a raw source video, understands its content and emotional arc, matches it to one of 6 proven creator editing styles, presents an editable plan (colors, captions, stock video/image shopping list with ratios, camera motions, effects, and earshot SFX), transcribes Tamil, Tanglish or English, cuts pauses and retakes with approval, sources or generates assets, builds a HyperFrames project, opens the live editor/preview for final tweaks, and exports the final MP4 with a cover image and post copy. Use whenever the user shares a raw video to edit, asks to edit a reel/short in their reference style, or wants an interactive AI video-editing workflow.
 ---
 
 # Shortform Style Editor
 
-Turn a raw talking-head video (`source/*.mp4` or `.mov`) into a polished 9:16 short-form explainer using an **interactive, plan-first workflow**: understand the video -> propose a customizable Edit Plan & Asset List -> source/generate assets + `earshot` SFX -> build in **HyperFrames** -> open the live editor/preview for final tweaks -> export.
+Turn a raw talking-head video (`source/*.mp4` or `.mov`) into a polished 9:16 short-form explainer using an **interactive, plan-first workflow**: understand the video -> correct the transcript -> approve the cuts -> propose a customizable Edit Plan & Asset List -> source/generate assets + `earshot` SFX -> build in **HyperFrames** -> open the live editor/preview for final tweaks -> export with cover and post copy.
+
+Keep the raw file untouched. Working files go in `work/`, final files in `export/`. Write no em dashes in captions, banners or post copy.
+
+In every command below, `SKILL=~/.agents/skills/shortform-style-editor` and `MEDIA=~/.agents/skills/media-use/scripts`.
 
 ---
 
@@ -33,11 +37,44 @@ When the user shares a raw video (or points to a `source/` file):
    ```bash
    ffprobe -v error -show_entries format=duration:stream=codec_type,width,height,r_frame_rate -of default=noprint_wrappers=1 "<source_video>"
    ```
-2. **Watch & transcribe with timestamps:**
-   - Watch the video directly (or run `npx hyperframes transcribe` / audio extraction if long) to understand:
-     - **Topic & Core Hook** (what grabs attention in the first 3–5 seconds).
-     - **Language & Captions:** Transcribe spoken Tamil/Tanglish (or other language) into clean, punchy **English 2–5 word caption chunks** with exact `start` / `end` timestamps.
-     - **Key Stats, Brand Names, & Emotional Turns:** Mark shock/truth-bomb lines (candidates for B&W desaturation), numbers (candidates for counters/gauges), and the final CTA (YouTube funnel vs. comment/share).
+2. **Ask two things together, only if the user has not already said:**
+   - **Spoken language:** Tamil, Tanglish (Tamil mixed with English), English, or other.
+   - **Caption language for this video:** Tamil script, Tanglish (Tamil in English letters), English translation, or as spoken (Tamil and English each in their own script). Never assume English.
+3. **Transcribe in the spoken language.** Always pass the model and language. The HyperFrames default (`small.en`) silently turns other languages into English.
+   ```bash
+   # Tamil or Tanglish
+   npx hyperframes transcribe "<source_video>" --engine whisper --model medium --language ta --json
+   # English
+   npx hyperframes transcribe "<source_video>" --model small.en --json
+   ```
+   - Tell the user the download size before the first run: `medium` is 1.5 GB, `large-v3` is 3.1 GB. Use `large-v3` when `medium` makes many mistakes.
+   - `--language ta` can drop English phrases. For Tanglish, look for gaps where the speaker is clearly talking. If you find any, run again without `--language` and fill them in.
+   - Never use a model ending in `.en` for Tamil or Tanglish.
+   - Copy the result (its path is in the JSON output) to `work/transcript.json`, because the next run overwrites it.
+4. **Correct the transcript with the user.** Show it in short timestamped lines and mark words you are unsure of, especially names, brands and numbers. **Wait for corrections.** Save as `work/transcript.corrected.json`, changing text only and keeping one timed entry per word.
+5. **Understand the content:**
+   - **Topic & Core Hook** (what grabs attention in the first 3-5 seconds).
+   - **Key Stats, Brand Names, & Emotional Turns:** Mark shock/truth-bomb lines (candidates for B&W desaturation), numbers (candidates for counters/gauges), and the final CTA (YouTube funnel vs. comment/share).
+
+---
+
+## Step 1B: Cut Pauses & Retakes (with approval)
+
+1. List what you would remove: dead air at the start, pauses longer than `0.7s`, filler words, false starts and repeated takes. For a repeated line, keep the best take and say why. Keep pauses that carry emotion or set up a punchline.
+2. The cut tool always ends the video at the last spoken word. First, make the last word's `end` in `work/transcript.corrected.json` about `0.4s` later (never past the source length) so the ending can breathe. Then preview the cut without changing any video:
+   ```bash
+   node $MEDIA/transcript-cut.mjs --input "<source_video>" --transcript work/transcript.corrected.json \
+     --remove "0-0.35,12.41-15.02" --remove-fillers "um,uh" --cut-silence 0.7 --plan > work/segments.json
+   ```
+3. Show a table of removed parts (time, words, reason) with the length before and after. **Wait for approval.** The user can keep any part, or skip cutting completely.
+4. Make the cut from the approved segments, then move the corrected transcript onto the new timing:
+   ```bash
+   node $MEDIA/transcript-cut.mjs --input "<source_video>" --transcript work/transcript.corrected.json \
+     --keep "<start-end,start-end from work/segments.json>" --out work/cut.mp4
+   node $SKILL/scripts/remap_transcript.mjs --transcript work/transcript.corrected.json \
+     --segments work/segments.json --out work/transcript.cut.json
+   ```
+5. Check two or three cut points for clipped words. Use `work/cut.mp4` and `work/transcript.cut.json` from here on. If the user skipped cutting, use the original video and `work/transcript.corrected.json`.
 
 ---
 
@@ -64,7 +101,7 @@ Include all 5 sections in your plan:
    - 2-sentence summary of the video + which of the 6 styles was chosen and why.
 2. **Visual & Typography Choices (Editable):**
    - **Hook Banner:** Exact 2-line text + pill background color & text color (default per style, e.g., Yellow pill + Black text, or Red pill + White text — user can override, e.g., Orange bg + White text).
-   - **Captions:** Color (`White` or `Yellow`), position (`70%–82%` lower-center), font style.
+   - **Captions:** Language chosen in Step 1, color (`White` or `Yellow`), position (`56%–64%`, see the safe zones in the style reference), font. For Tamil script use `Noto Sans Tamil` Bold, or `Tamil Sangam MN` on a Mac without it.
    - **Camera Motion & Effects:** Where A-roll punch-ins (`1.0 -> 1.08x`), background blurs, B&W desaturation snaps, and white flashes will trigger.
 3. **Beat-by-Beat Storyboard (2–4s beats):**
    - Timestamp range, spoken line/caption, layout zone (Full A-roll / Upper-Third PiP / Split Cards / Full-Screen Graphic), and transition.
@@ -73,7 +110,7 @@ Include all 5 sections in your plan:
    - **Beat & Purpose** (e.g., `0:06–0:11` struggling worker B-roll)
    - **Visual Description** (what it should look like)
    - **Required Aspect Ratio** (`16:9` for top PiP cards, `9:16` for full-screen B-roll, `1:1` for comparison/product cards)
-   - **Sourcing Choice:** Ask the user whether to **(a) download automatically**, **(b) generate with AI (`image-generator`)**, or **(c) use files they place in `assets/`**.
+   - **Sourcing Choice:** Ask the user whether to **(a) download automatically**, **(b) generate with AI (`media-use` or the `image` skill, whichever is installed and set up)**, or **(c) use files they place in `assets/`**.
    *(Note: UI mockups, price tags, gauges, bar/donut charts, and flow diagrams are built directly in HyperFrames vector HTML/CSS/SVG.)*
 5. **SFX & BGM Plan:**
    - Read [references/sfx-cue-map.md](references/sfx-cue-map.md) and list the BGM mood + key `earshot` SFX cues (`hook_slam`, `card_pop`, `bw_shock_hit`, `whip_pan`, etc.).
@@ -88,7 +125,7 @@ Once the plan is approved:
 
 1. **Images & Stock Video:**
    - **User-supplied:** Read any files the user placed in `assets/`.
-   - **AI-generated:** Use `image-generator` for clean product shots, desk/legal props, or custom scenes matching the required aspect ratio.
+   - **AI-generated:** Use the `media-use` image generation or the `image` skill for clean product shots, desk/legal props, or custom scenes matching the required aspect ratio. If neither is set up, ask the user for a file. Ask before any paid API call or large model download.
    - **Downloaded:** Download stock clips/images (or user-provided URLs via `yt-dlp-broll` / stock search) into `assets/`, and trim/crop to the exact required ratio (`16:9`, `9:16`, or `1:1`) using `ffmpeg`.
 2. **SFX & Audio Mix:**
    - Generate the base kit (`earshot make --set film -o assets/sfx/film`) and any custom action/emotion one-shots from [references/sfx-cue-map.md](references/sfx-cue-map.md).
@@ -97,6 +134,23 @@ Once the plan is approved:
 ---
 
 ## Step 5: Build HyperFrames Project & Open Live Editor/Preview
+
+**Write the captions first.** Build `work/captions.json` from the corrected transcript, one entry per caption:
+
+```json
+[{ "start": 0.2, "end": 1.6, "text": "2 to 5 words", "top": 1075, "bottom": 1200 }]
+```
+
+- 2-5 words per caption and at most 3 seconds on screen. Tamil words are long, so 2-3 is usually right.
+- Break at a pause or the end of a sentence. Never split a name or a number from its unit.
+- For English captions of Tamil speech, translate full sentences first, then split them across the time that sentence is spoken.
+- `top` and `bottom` are the real pixel edges of the caption block in the frame. Measure them after the first build and update the file.
+
+```bash
+node $SKILL/scripts/check_captions.mjs work/captions.json --height 1920 --duration <video_seconds>
+```
+
+Build the captions composition from this file. Fix every `[FAIL]` and run it again after any caption change. **Do not export until it prints `CAPTIONS_OK=true`.**
 
 Follow the `hyperframes` and `hyperframes-cli` skills:
 
@@ -108,7 +162,7 @@ Follow the `hyperframes` and `hyperframes-cli` skills:
    npx hyperframes check --json
    npx hyperframes snapshot
    ```
-   Inspect snapshot PNGs to verify captions never cover the presenter's face and all upper-third graphics fit cleanly.
+   Inspect snapshot PNGs to verify captions never cover the presenter's face, never overlap the CTA pin, match the positions in `work/captions.json`, and that Tamil letters are drawn correctly with no empty boxes. Check that all upper-third graphics fit cleanly.
 4. **Open the HyperFrames Editor / Preview** for the user:
    ```bash
    npx hyperframes preview --background
@@ -126,4 +180,15 @@ When the user confirms they are ready to export:
    ```bash
    npx hyperframes render --quality delivery -o export/final.mp4
    ```
-2. Verify `export/final.mp4` with `ffprobe` (duration, `1080x1920`, audio stream present) and inspect key frames before handing the final file path to the user.
+2. Run the final check and fix anything marked `[FAIL]`:
+   ```bash
+   node $SKILL/scripts/check_export.mjs export/final.mp4 --max-seconds 90
+   ```
+   It checks size, pixel format, length, audio, loudness (about `-14 LUFS`), true peak and a black ending. For a longer video the user approved, raise `--max-seconds`. If loudness fails, use the two-pass `loudnorm` recipe in `media-use` with `-c:v copy`.
+3. Look at the first frame, the last frame and 3-4 key frames yourself. Do not say the sound is good; you can only report the measurements.
+4. **Cover:** make `export/cover.jpg` (`1080x1920`) from the strongest clean frame plus a 2-5 word title in the hook banner style. Keep the face and title between `y 240` and `y 1680`, because the profile grid crops the top and bottom.
+5. **Post copy:** write `export/post.md` with:
+   - Instagram caption: hook line, 1-2 useful lines, one CTA, 3-5 specific hashtags.
+   - YouTube Shorts: a title under 60 characters and a 2-line description.
+   - Use the caption language of the video unless the user asks for another. Use only facts from the video.
+6. Give the user the paths of `final.mp4`, `cover.jpg` and `post.md`, with the check results.

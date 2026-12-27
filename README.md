@@ -37,13 +37,16 @@ On launch, the skill runs `scripts/check_dependencies.sh` to verify your setup a
 
 ### Required Binaries
 - **Node.js 22+** & `npx`
-- **FFmpeg** & **FFprobe** (`brew install ffmpeg` on macOS)
+- **FFmpeg 5.1+** & **FFprobe** (`brew install ffmpeg` on macOS)
 - **earshot** (`/Users/<you>/.local/bin/earshot` or in `PATH`)
 
 ### Companion Skills Used
 - **`hyperframes`**, **`hyperframes-cli`**, **`hyperframes-registry`**, **`media-use`** — HTML/CSS/GSAP video composition, timeline editing, live Studio preview, and MP4 rendering
 - **`earshot`** — Local text-to-SFX generation, film SFX kits, and audio verification
 - **`yt-dlp-broll`** — Downloading and trimming B-roll clips
+- **`image`** (optional) for AI images, or drop your own files into `assets/`
+
+Tamil and Tanglish transcription downloads a Whisper model on first use (`medium` is 1.5 GB). Transcription runs on your computer.
 
 ---
 
@@ -63,7 +66,9 @@ On launch, the skill runs `scripts/check_dependencies.sh` to verify your setup a
 ## How to Use
 
 1. **Share a raw video** (e.g., place it in `source/raw.mp4` and ask your agent: *"Edit this video using shortform-style-editor"*).
-2. **Review the Interactive Edit Plan:**
+2. **Choose the caption language and correct the transcript:** Tamil script, Tanglish, English, or as spoken.
+3. **Approve the cuts:** the agent lists pauses, fillers and repeated takes before removing anything.
+4. **Review the Interactive Edit Plan:**
    The agent will inspect the video and reply with:
    - **Content Summary & Matched Style** (e.g., *Retail Myth-Buster*).
    - **Visual & Typography Choices** (hook pill color, caption color, B&W shock triggers, camera motions).
@@ -73,15 +78,15 @@ On launch, the skill runs `scripts/check_dependencies.sh` to verify your setup a
      2. **Generate with AI**
      3. **Drop your own file into `assets/`**
    - **SFX & BGM Plan** mapped by action and emotion.
-3. **Tweak via Chat:**
+5. **Tweak via Chat:**
    Ask for any changes before rendering—for example:
    - *"Use an orange background with white text for the hook banner."*
    - *"Use yellow captions and skip the YouTube end-card."*
    - *"Download the airport B-roll, generate the product shot, and use `assets/clip1.mp4` for beat 3."*
-4. **Preview & Finalize in HyperFrames:**
+6. **Preview & Finalize in HyperFrames:**
    The agent generates the `earshot` SFX, builds the HyperFrames project, verifies frames with `lint` / `check` / `snapshot`, and opens the live HyperFrames preview/editor (`npx hyperframes preview --background`) so you can inspect and make final tweaks.
-5. **Export:**
-   Confirm when ready and the agent renders `export/final.mp4` at delivery quality.
+7. **Export:**
+   Confirm when ready and the agent renders `export/final.mp4`, checks it, and adds `export/cover.jpg` and `export/post.md`.
 
 ---
 
@@ -89,14 +94,17 @@ On launch, the skill runs `scripts/check_dependencies.sh` to verify your setup a
 
 ```text
 shortform-style-editor/
-├── SKILL.md                       # Main interactive 6-step agent workflow
+├── SKILL.md                       # Main interactive agent workflow
 ├── README.md                      # Documentation, credits, and usage guide
 ├── LICENSE                        # MIT License
 ├── references/
 │   ├── style-archetypes.md        # 6 style blueprints & 9:16 safe-zone rules
 │   └── sfx-cue-map.md             # Action × Emotion SFX cues & ffmpeg mixing rules
 └── scripts/
-    └── check_dependencies.sh      # Verifies binaries and companion skills
+    ├── check_dependencies.sh      # Verifies binaries and companion skills
+    ├── remap_transcript.mjs       # Moves corrected word timings onto the cut video
+    ├── check_captions.mjs         # Caption length, timing and safe-area check
+    └── check_export.mjs           # Final MP4 check: size, audio, loudness, last frame
 ```
 
 ---

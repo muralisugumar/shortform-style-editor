@@ -46,4 +46,4 @@ Use **`earshot`** to generate all one-shot SFX and **`ffmpeg`** to place them at
 - **Voiceover (A-roll):** Target `-14 to -16 LUFS` (normalized, clear speech).
 - **One-Shot SFX:** Level around `-16 to -18 LUFS` so pops/whooshes accent the cut without overpowering speech.
 - **BGM Underscore:** Keep at `-24 to -28 LUFS` (or apply `sidechaincompress` keyed by the voiceover track so BGM automatically dips `-6 to -8 dB` whenever the presenter speaks).
-- **Final Master:** Verify with `ffmpeg` loudnorm / `earshot` that true peak stays below `-1.0 dBTP`.
+- **Final Master:** About `-14 LUFS` for the full mix, with true peak below `-1.0 dBTP`. `scripts/check_export.mjs` measures both.
