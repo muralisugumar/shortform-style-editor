@@ -88,7 +88,7 @@ Tamil and Tanglish transcription downloads a Whisper model on first use (`medium
 6. **Preview & Finalize in HyperFrames:**
    The agent generates the `earshot` SFX, builds the HyperFrames project, verifies frames with `lint` / `check` / `snapshot`, and opens the live HyperFrames preview/editor (`npx hyperframes preview --background`) so you can inspect and make final tweaks.
 7. **Export:**
-   Confirm when ready and the agent renders `export/final.mp4`, checks it, and adds `export/cover.jpg` and `export/post.md`.
+   Confirm when ready and the agent renders `export/final.mp4`, checks it, and adds `export/cover.jpg` and `export/post.md`. The cover uses a clear frame with open eyes and a closed mouth or smile, in one of four layouts you choose.
 
 ---
 
@@ -103,6 +103,7 @@ shortform-style-editor/
 │   ├── looks.json                 # Colours, fonts and themes
 │   └── fonts/                     # Tamil and English fonts with their licences
 ├── references/
+│   ├── cover.md                   # Choosing the shot, four cover layouts, checks
 │   ├── style-archetypes.md        # 6 style blueprints & 9:16 safe-zone rules
 │   ├── looks.md                   # Seven looks, dark and light themes, key word rule
 │   ├── name-tag-and-buttons.md    # Questions to ask, trigger words, timing and build steps
@@ -110,6 +111,7 @@ shortform-style-editor/
 └── scripts/
     ├── check_dependencies.sh      # Verifies binaries and companion skills
     ├── remap_transcript.mjs       # Moves corrected word timings onto the cut video
+    ├── cover.mjs                  # Finds clear frames and builds the cover image
     ├── look.mjs                   # Previews and applies a look
     ├── build_cta.mjs              # Builds the name tag and animated action buttons
     ├── check_captions.mjs         # Caption length, timing and safe-area check

@@ -18,7 +18,7 @@ First read `~/.config/shortform-style-editor/profile.json` if it exists. Show wh
 | Button colours: platform colours or their own brand colours | Buttons and ending | Platform colours |
 | Which found requests should get a button? (show the list from section 2) | Buttons | Use only the ones approved |
 
-After the user answers, offer: "Save these for next time?" Include the chosen look, theme and any own colours. Save only if they say yes, to `~/.config/shortform-style-editor/profile.json`. Never save it inside this skill folder, so nobody's details reach GitHub.
+After the user answers, offer: "Save these for next time?" Include the chosen look, theme, cover layout and any own colours. Save only if they say yes, to `~/.config/shortform-style-editor/profile.json`. Never save it inside this skill folder, so nobody's details reach GitHub.
 
 ---
 

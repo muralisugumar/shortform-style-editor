@@ -195,7 +195,7 @@ When the user confirms they are ready to export:
    ```
    It checks size, pixel format, length, audio, loudness (about `-14 LUFS`), true peak and a black ending. For a longer video the user approved, raise `--max-seconds`. If loudness fails, use the two-pass `loudnorm` recipe in `media-use` with `-c:v copy`.
 3. Look at the first frame, the last frame and 3-4 key frames yourself. Do not say the sound is good; you can only report the measurements.
-4. **Cover:** make `export/cover.jpg` (`1080x1920`) from the strongest clean frame plus a 2-5 word title in the hook banner style. Keep the face and title between `y 240` and `y 1680`, because the profile grid crops the top and bottom.
+4. **Cover:** follow [references/cover.md](references/cover.md). Look at real frames and accept only a perfect shot: eyes fully open, mouth closed or a natural smile, sharp, nothing awkward. Show the user 2-3 covers in the video's look, wait for their choice, then make `export/cover.jpg`. If no frame is good enough, ask for a photo.
 5. **Post copy:** write `export/post.md` with:
    - Instagram caption: hook line, 1-2 useful lines, one CTA, 3-5 specific hashtags.
    - YouTube Shorts: a title under 60 characters and a 2-line description.
