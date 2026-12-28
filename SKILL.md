@@ -1,6 +1,6 @@
 ---
 name: shortform-style-editor
-description: Interactive short-form vertical (9:16) video editor that ingests a raw source video, understands its content and emotional arc, matches it to one of 6 proven creator editing styles, presents an editable plan (colors, captions, stock video/image shopping list with ratios, camera motions, effects, and earshot SFX), transcribes English, Tamil or mixed speech (and other languages), cuts pauses and retakes with approval, sources or generates assets, builds a HyperFrames project, opens the live editor/preview for final tweaks, and exports the final MP4 with a cover image and post copy. Use whenever the user shares a raw video to edit, asks to edit a reel/short in their reference style, or wants an interactive AI video-editing workflow.
+description: Interactive short-form vertical (9:16) video editor that ingests a raw source video, understands its content and emotional arc, matches it to one of 6 proven creator editing styles or to reference videos the user provides, presents an editable plan (colors, captions, stock video/image shopping list with ratios, camera motions, effects, and earshot SFX), transcribes English, Tamil or mixed speech (and other languages), cuts pauses and retakes with approval, sources or generates assets, builds a HyperFrames project, opens the live editor/preview for final tweaks, and exports the final MP4 with a cover image and post copy. Use whenever the user shares a raw video to edit, asks to edit a reel/short in their reference style, or wants an interactive AI video-editing workflow.
 ---
 
 # Shortform Style Editor
@@ -11,7 +11,20 @@ Turn a raw talking-head video (`source/*.mp4` or `.mov`) into a polished 9:16 sh
 
 Keep the raw file untouched. Working files go in `work/`, final files in `export/`. Write no em dashes in captions, banners or post copy.
 
-In every command below, `SKILL=~/.agents/skills/shortform-style-editor` and `MEDIA=~/.agents/skills/media-use/scripts`.
+In every command below, `SKILL` is the folder that holds this `SKILL.md`, and `MEDIA` is the `scripts` folder of the `media-use` skill, usually beside it. The dependency check prints both. Set them at the start of each command, because they are not remembered between commands.
+
+**Be honest with the user.** When a choice will hurt the video, say so before building. Give the problem, the reason and a better option in one or two plain sentences, then let them decide. Never stay silent to be agreeable, and never call weak work good.
+
+| Speak up when | For example |
+| :--- | :--- |
+| Something will be hard to watch or read | A 6 second opening with no hook, tiny text, pale text on a light wall |
+| Something will be hidden or cropped | Captions under the app's buttons, a cover title outside the profile grid |
+| There is too much | Buttons, graphics and effects all fighting for attention |
+| A fact looks wrong or has no source | A number in a graphic that differs from the speech, a claim that seems false |
+| The footage cannot do what they want | Blurry, dark or noisy video, no good cover shot |
+| It could cause trouble | Music, clips or logos they may not have the right to use, or a misleading title |
+
+If they still prefer their choice, do it their way and do not repeat the warning. Hold back only what would mislead viewers, copy someone else's work or change a real person's face. If you were wrong, say so and fix it.
 
 ---
 
@@ -20,7 +33,7 @@ In every command below, `SKILL=~/.agents/skills/shortform-style-editor` and `MED
 On launch, run the dependency check script:
 
 ```bash
-bash ~/.agents/skills/shortform-style-editor/scripts/check_dependencies.sh
+bash <folder of this SKILL.md>/scripts/check_dependencies.sh
 ```
 
 - If `ALL_READY=true`, proceed to Step 1.
@@ -84,6 +97,8 @@ When the user shares a raw video (or points to a `source/` file):
 
 ## Step 2: Match Content Type -> Editing Style
 
+**First, check for a reference.** If the user names a video or picture they like, or there is a `reference` folder beside the raw video, follow [references/reference-style.md](references/reference-style.md). The approved style card then replaces the six styles below. If there is none, mention once that they can add one.
+
 Read [references/style-archetypes.md](references/style-archetypes.md) and match the raw video to the closest style:
 
 1. **Behavioral Comparison** (*Split-Card & Retail UI Explainer*)
@@ -102,7 +117,7 @@ Read [references/style-archetypes.md](references/style-archetypes.md) and match 
 Include all 6 sections in your plan:
 
 1. **Content Summary & Matched Style:**
-   - 2-sentence summary of the video + which of the 6 styles was chosen and why.
+   - 2-sentence summary of the video + which of the 6 styles was chosen and why, or the approved reference style card.
 2. **Visual & Typography Choices (Editable):**
    - **Look & Theme:** Read [references/looks.md](references/looks.md). Show 2-3 looks in dark and light on a frame from the user's own video, and let them choose a number and theme. Offer their saved look first if they have one.
    - **Hook Banner:** Exact 2-line text, in the chosen look. If the user prefers the original style colors, use the pill colors listed for that style.

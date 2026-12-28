@@ -31,6 +31,35 @@ git clone https://github.com/muralisugumar/shortform-style-editor.git ~/.agents/
 
 ---
 
+## Works With
+
+Any AI agent that can **run commands on your computer** and **look at pictures**. It follows the open Agent Skills format (`SKILL.md`).
+
+| Tool | Where to put the skill |
+| :--- | :--- |
+| Codex, Gemini CLI, Antigravity, Cursor | `~/.agents/skills/` |
+| Claude Code | `~/.claude/skills/` (a link to the folder above also works) |
+| Other agents | Their own skills folder, or point the agent to `SKILL.md` |
+
+Chat apps in a browser or on a phone cannot do the full edit, because they cannot run FFmpeg and HyperFrames on your videos. The scripts give the same captions, graphics and covers with any agent. Choices such as cuts and titles depend on the AI you use.
+
+---
+
+## Use Your Own Reference
+
+You are not limited to the built-in styles. Put one to three videos or pictures you like in a folder called `reference` beside your raw video:
+
+```text
+my-video/
+├── raw.mp4
+└── reference/
+    └── style-i-like.mp4
+```
+
+Then ask: *"Edit raw.mp4 in the style of my reference."* The agent studies its pace, layout, captions, colours and graphics, shows you a style card, and waits for your approval. It takes the style, never the footage, music, script or branding.
+
+---
+
 ## Prerequisites & Companion Tools
 
 On launch, the skill runs `scripts/check_dependencies.sh` to verify your setup and guide you through installing anything missing.
@@ -104,6 +133,7 @@ shortform-style-editor/
 │   ├── looks.json                 # Colours, fonts and themes
 │   └── fonts/                     # English and Tamil fonts with their licences
 ├── references/
+│   ├── reference-style.md         # Editing from your own reference videos or pictures
 │   ├── graphics.md                # Eight motion graphics: when to use them, choosing, building
 │   ├── cover.md                   # Choosing the shot, four cover layouts, checks
 │   ├── style-archetypes.md        # 6 style blueprints & 9:16 safe-zone rules
@@ -114,6 +144,7 @@ shortform-style-editor/
     ├── check_dependencies.sh      # Verifies binaries and companion skills
     ├── remap_transcript.mjs       # Moves corrected word timings onto the cut video
     ├── build_graphics.mjs         # Builds the motion graphics from the spoken words and numbers
+    ├── study_reference.mjs        # Measures the pace of references and makes picture sheets
     ├── cover.mjs                  # Finds clear frames and builds the cover image
     ├── look.mjs                   # Previews and applies a look
     ├── build_cta.mjs              # Builds the name tag and animated action buttons

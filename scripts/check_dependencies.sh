@@ -1,7 +1,28 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-SKILLS_DIR="${HOME}/.agents/skills"
+SKILL_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+# Companion skills can sit beside this one or in the folder of another AI tool.
+SKILL_PLACES=(
+  "$(dirname "$SKILL_DIR")"
+  "${PWD}/.agents/skills"
+  "${HOME}/.agents/skills"
+  "${HOME}/.claude/skills"
+  "${HOME}/.codex/skills"
+  "${HOME}/.gemini/config/skills"
+  "${HOME}/.gemini/skills"
+  "${HOME}/.cursor/skills"
+)
+find_skill() {
+  local place
+  for place in "${SKILL_PLACES[@]}"; do
+    if [ -f "${place}/$1/SKILL.md" ]; then
+      echo "${place}/$1"
+      return 0
+    fi
+  done
+  return 1
+}
 REQUIRED_SKILLS=(
   "hyperframes"
   "hyperframes-cli"
@@ -44,7 +65,7 @@ fi
 echo ""
 missing_skills=()
 for skill in "${REQUIRED_SKILLS[@]}"; do
-  if [ -d "${SKILLS_DIR}/${skill}" ] && [ -f "${SKILLS_DIR}/${skill}/SKILL.md" ]; then
+  if find_skill "$skill" >/dev/null; then
     echo "[OK]   skill:  $skill"
   else
     echo "[MISS] skill:  $skill"
@@ -52,16 +73,21 @@ for skill in "${REQUIRED_SKILLS[@]}"; do
   fi
 done
 
-if [ -f "${SKILLS_DIR}/media-use/SKILL.md" ] && [ ! -f "${SKILLS_DIR}/media-use/scripts/transcript-cut.mjs" ]; then
+media_dir="$(find_skill media-use || true)"
+if [ -n "$media_dir" ] && [ ! -f "${media_dir}/scripts/transcript-cut.mjs" ]; then
   echo "[MISS] media-use is too old: transcript-cut.mjs is missing"
   missing_skills+=("media-use-update")
 fi
 
-if [ -f "${SKILLS_DIR}/image/SKILL.md" ]; then
+if find_skill image >/dev/null; then
   echo "[OK]   optional skill: image"
 else
   echo "[INFO] optional skill not installed: image (you can supply your own images)"
 fi
+
+echo ""
+echo "SKILL=${SKILL_DIR}"
+if [ -n "$media_dir" ]; then echo "MEDIA=${media_dir}/scripts"; fi
 
 echo ""
 if [ ${#missing_bins[@]} -eq 0 ] && [ ${#missing_skills[@]} -eq 0 ]; then

@@ -35,7 +35,7 @@ node $SKILL/scripts/cover.mjs face work/cover/frames/07.jpg --box 0.30,0.25,0.40
 - For an exact moment, use `--at 0:14`. It saves nine frames around that time, and the same rules apply.
 - If more than one person appears, ask who should be on the cover. Never guess a person's name from a face.
 - Never retouch, reshape or generate a face, open closed eyes or change an expression. Choose another frame.
-- Tell the user once that the still frames you look at are sent to Claude, while the video stays on their computer.
+- Tell the user once that the still frames you look at are sent to the AI service they are using, while the video stays on their computer.
 
 ## 2. Title and layout
 
