@@ -29,7 +29,6 @@ REQUIRED_SKILLS=(
   "hyperframes-registry"
   "media-use"
   "earshot"
-  "yt-dlp-broll"
 )
 
 echo "=== Shortform Style Editor: Dependency Check ==="
@@ -79,11 +78,13 @@ if [ -n "$media_dir" ] && [ ! -f "${media_dir}/scripts/transcript-cut.mjs" ]; th
   missing_skills+=("media-use-update")
 fi
 
-if find_skill image >/dev/null; then
-  echo "[OK]   optional skill: image"
-else
-  echo "[INFO] optional skill not installed: image (you can supply your own images)"
-fi
+for skill in image yt-dlp-broll; do
+  if find_skill "$skill" >/dev/null; then
+    echo "[OK]   optional skill: $skill"
+  else
+    echo "[INFO] optional skill not installed: $skill (you can supply your own images and clips)"
+  fi
+done
 
 echo ""
 echo "SKILL=${SKILL_DIR}"

@@ -46,7 +46,7 @@ Show a button **only when the speaker really asks**. Search `work/transcript.cut
 
 - **Name tag:** after the hook banner has left, usually `3s-6s`, while the speaker is on screen. Never open the video with it.
 - **Buttons:** `2s-2.6s` each, one at a time. Hide the persistent CTA pin while a button is on screen.
-- **Ending:** the last `2.5s-3s`, on the final spoken line, not on an added blank screen. If the style uses a YouTube End-Card, use the end-card or this ending, not both.
+- **Ending:** the last `2.5s-3s`, on the final spoken line, not on an added blank screen. If the speaker says "follow" in the last two seconds, start the ending a little before the word. This is the one exception to starting on the word. If the style uses a YouTube End-Card, use the end-card or this ending, not both.
 - **Position:** `top` is `290` by default, and the script allows only the band between the app header and the captions. Move it if it covers the face. Keep upper-third cards and graphics away from it at that moment.
 - Wording follows the caption language of the video.
 

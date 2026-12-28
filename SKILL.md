@@ -37,9 +37,9 @@ bash <folder of this SKILL.md>/scripts/check_dependencies.sh
 ```
 
 - If `ALL_READY=true`, proceed to Step 1.
-- If any **skills** (`hyperframes`, `hyperframes-cli`, `hyperframes-registry`, `media-use`, `earshot`, `yt-dlp-broll`) or **binaries** (`ffmpeg`, `ffprobe`, `node`, `earshot`) are missing:
+- If any **skills** (`hyperframes`, `hyperframes-cli`, `hyperframes-registry`, `media-use`, `earshot`) or **binaries** (`ffmpeg`, `ffprobe`, `node`, `earshot`) are missing:
   1. Tell the user exactly what is missing.
-  2. Offer to install missing skills/packages automatically (or ask for approval before running install commands such as `npx skills add ...`, `brew install ffmpeg`, etc.).
+  2. Use the install commands under "Prerequisites" in [README.md](README.md). Offer to install missing skills/packages automatically (or ask for approval before running install commands such as `npx skills add ...`, `brew install ffmpeg`, etc.).
   3. Read the relevant companion `SKILL.md` files (`hyperframes`, `hyperframes-cli`, `earshot`, `media-use`, `yt-dlp-broll`) before using them.
 
 ---
@@ -78,11 +78,12 @@ When the user shares a raw video (or points to a `source/` file):
 ## Step 1B: Cut Pauses & Retakes (with approval)
 
 1. List what you would remove: dead air at the start, pauses longer than `0.7s`, filler words (such as "um", "uh" and "you know" in English, or "அது வந்து" in Tamil, only where they carry no meaning), false starts and repeated takes. For a repeated line, keep the best take and say why. Keep pauses that carry emotion or set up a punchline.
-2. The cut tool always ends the video at the last spoken word. First, make the last word's `end` in `work/transcript.corrected.json` about `0.4s` later (never past the source length) so the ending can breathe. Then preview the cut without changing any video:
+2. Make the last word's `end` in `work/transcript.corrected.json` about `0.4s` later (never past the source length) so the ending can breathe. Then preview the cut without changing any video:
    ```bash
    node $MEDIA/transcript-cut.mjs --input "<source_video>" --transcript work/transcript.corrected.json \
      --remove "0-0.35,12.41-15.02" --remove-fillers "<filler words in the spoken language>" --cut-silence 0.7 --plan > work/segments.json
    ```
+   Then set the last segment's `end` in `work/segments.json` to the last word's `end`, because some versions of the tool keep the silence after it.
 3. Show a table of removed parts (time, words, reason) with the length before and after. **Wait for approval.** The user can keep any part, or skip cutting completely.
 4. Make the cut from the approved segments, then move the corrected transcript onto the new timing:
    ```bash
@@ -169,10 +170,11 @@ Once the plan is approved:
 - 2-5 words per caption and at most 3 seconds on screen. Aim for 3-5 in English and 2-3 in languages with long words, such as Tamil.
 - Break at a pause or the end of a sentence. Never split a name or a number from its unit.
 - For translated captions, translate full sentences first, then split them across the time that sentence is spoken.
+- Measure the head from hair to chin in a frame of the edit, then choose the layout with the "Which layout fits" table in [references/style-archetypes.md](references/style-archetypes.md). Use the lowest chin and highest hair if the speaker moves.
 - `top` and `bottom` are the real pixel edges of the caption block in the frame. Measure them after the first build and update the file.
 
 ```bash
-node $SKILL/scripts/check_captions.mjs work/captions.json --height 1920 --duration <video_seconds>
+node $SKILL/scripts/check_captions.mjs work/captions.json --face <hair_top>,<chin> --height 1920 --duration <video_seconds>
 ```
 
 Apply the chosen look first (`look.mjs apply`, see [references/looks.md](references/looks.md)), then build the captions composition from this file with its classes. Fix every `[FAIL]` and run it again after any caption change. **Do not export until it prints `CAPTIONS_OK=true`.**

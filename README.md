@@ -2,7 +2,7 @@
 
 An interactive AI agent skill for turning raw vertical talking-head videos into polished **9:16 short-form explainers** (Reels / Shorts).
 
-It analyzes your raw footage, matches it to one of **6 proven creator editing styles**, presents an **editable plan** (colors, captions, camera motions, B&W shock beats, SFX cues, and a stock video/image shopping list with exact aspect ratios), sources or generates the assets, generates **earshot** SFX, builds a **HyperFrames** project, opens the live preview for final tweaks, and exports the final MP4.
+It transcribes your footage in English or Tamil, cuts pauses with your approval, follows one of **6 proven creator editing styles** or your own reference, and presents an **editable plan** (colors, captions, camera motions, B&W shock beats, SFX cues, and a stock video/image shopping list with exact aspect ratios), sources or generates the assets, generates **earshot** SFX, builds a **HyperFrames** project, opens the live preview for final tweaks, and exports the final MP4 with a cover image and post caption. You choose the look, motion graphics, name tag and buttons while editing, and the agent tells you honestly when a choice will hurt the video.
 
 ---
 
@@ -67,13 +67,32 @@ On launch, the skill runs `scripts/check_dependencies.sh` to verify your setup a
 ### Required Binaries
 - **Node.js 22+** & `npx`
 - **FFmpeg 5.1+** & **FFprobe** (`brew install ffmpeg` on macOS)
-- **earshot** (`/Users/<you>/.local/bin/earshot` or in `PATH`)
+- **earshot** (needs Python 3.10+)
 
 ### Companion Skills Used
 - **`hyperframes`**, **`hyperframes-cli`**, **`hyperframes-registry`**, **`media-use`** — HTML/CSS/GSAP video composition, timeline editing, live Studio preview, and MP4 rendering
 - **`earshot`** — Local text-to-SFX generation, film SFX kits, and audio verification
-- **`yt-dlp-broll`** — Downloading and trimming B-roll clips
-- **`image`** (optional) for AI images, or drop your own files into `assets/`
+- **`image`** and **`yt-dlp-broll`** (both optional) for AI images and B-roll. Without them, drop your own files into `assets/`
+
+### Install Everything
+
+```bash
+# FFmpeg on macOS (on Windows and Linux, use your package manager)
+brew install ffmpeg
+
+# Video tools
+npx skills add heygen-com/hyperframes --skill '*' -g
+
+# Sound effects: the skill, then the tool
+npx skills add Leonxlnx/earshot --skill earshot -g
+pip install "earshot @ git+https://github.com/Leonxlnx/earshot"
+```
+
+Then check your setup. It should end with `ALL_READY=true`:
+
+```bash
+bash ~/.agents/skills/shortform-style-editor/scripts/check_dependencies.sh
+```
 
 Works in English and Tamil, including a mix of both, with fonts included. Other languages can be transcribed too, but need a font for their script. Transcription downloads a speech model on first use (about 0.5 GB for English, 1.5 GB for other languages) and runs on your computer.
 
@@ -92,6 +111,14 @@ Works in English and Tamil, including a mix of both, with fonts included. Other 
 
 ---
 
+## Filming Tips
+
+- **Film waist-up, with your head near the middle of the frame.** Captions then fit below your chin and graphics above your head. In a close shot, graphics fill the screen instead.
+- Look at the camera and hold a natural smile for two seconds before you start. It gives a better cover.
+- Record in a quiet, bright place, and speak close to the microphone.
+
+---
+
 ## How to Use
 
 1. **Share a raw video** (e.g., place it in `source/raw.mp4` and ask your agent: *"Edit this video using shortform-style-editor"*).
@@ -100,7 +127,7 @@ Works in English and Tamil, including a mix of both, with fonts included. Other 
 4. **Review the Interactive Edit Plan:**
    The agent will inspect the video and reply with:
    - **Content Summary & Matched Style** (e.g., *Retail Myth-Buster*).
-   - **Visual & Typography Choices** (hook pill color, caption color, B&W shock triggers, camera motions).
+   - **Visual & Typography Choices** (hook text, captions, B&W shock triggers, camera motions).
    - **Beat-by-Beat Storyboard** (every 2–4 seconds).
    - **Stock Video & Image Shopping List** — each item includes what it should look like, the required aspect ratio (`16:9` for top PiP, `9:16` for full-screen B-roll, `1:1` for cards), and 3 sourcing choices:
      1. **Download automatically**
@@ -118,7 +145,9 @@ Works in English and Tamil, including a mix of both, with fonts included. Other 
 6. **Preview & Finalize in HyperFrames:**
    The agent generates the `earshot` SFX, builds the HyperFrames project, verifies frames with `lint` / `check` / `snapshot`, and opens the live HyperFrames preview/editor (`npx hyperframes preview --background`) so you can inspect and make final tweaks.
 7. **Export:**
-   Confirm when ready and the agent renders `export/final.mp4`, checks it, and adds `export/cover.jpg` and `export/post.md`. The cover uses a clear frame with open eyes and a closed mouth or smile, in one of four layouts you choose.
+   Confirm when ready and the agent renders `export/final.mp4`, or one file each for Instagram and YouTube if the endings differ. It then checks size, loudness and the ending.
+8. **Choose Your Cover:**
+   Pick from covers made from your best frames. You get `export/cover.jpg` and `export/post.md` with your caption and hashtags. The cover uses a clear frame with open eyes and a closed mouth or smile, in one of four layouts you choose.
 
 ---
 
@@ -148,7 +177,7 @@ shortform-style-editor/
     ├── cover.mjs                  # Finds clear frames and builds the cover image
     ├── look.mjs                   # Previews and applies a look
     ├── build_cta.mjs              # Builds the name tag and animated action buttons
-    ├── check_captions.mjs         # Caption length, timing and safe-area check
+    ├── check_captions.mjs         # Caption length, timing, face and safe-area check
     └── check_export.mjs           # Final MP4 check: size, audio, loudness, last frame
 ```
 

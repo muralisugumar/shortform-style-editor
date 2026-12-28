@@ -25,7 +25,7 @@ Read the corrected transcript (after cutting) and mark only the moments that are
 
 ## 2. Leave the head clear
 
-Measure `head_top` from a frame of the video, as the highest point of the hair in pixels on a 1920 px tall frame. If the speaker moves, use the highest position during the graphics. Cards (`"zone": "top"`) stop above it. When there is no room, the script says so: use `"zone": "full"`, where the graphic fills the screen for a few seconds and the voice continues.
+Measure `head_top` from a frame of the video, as the highest point of the hair in pixels on a 1920 px tall frame. If the speaker moves, use the highest position during the graphics. Cards (`"zone": "top"`) stop above it. Captions also need room below the chin, so check the "Which layout fits" table in [style-archetypes.md](style-archetypes.md) first. When there is no room, the script says so: use `"zone": "full"`, where the graphic fills the screen for a few seconds and the voice continues.
 
 ## 3. Let the user choose
 

@@ -18,7 +18,17 @@ All 6 archetypes share a **9:16 vertical (`1080×1920` or `2160×3840`)** layout
 **Caption safe area (Instagram and YouTube buttons):**
 - The bottom edge of captions and the CTA pin never goes below `65%` (`y 1248` on a 1920 px frame, `y 2496` on 3840). Below that, the app's own caption and buttons cover the text.
 - Keep captions at least `6%` from the left and right edges.
-- If captions would cover the presenter's mouth or eyes, first move or scale the A-roll so the face sits higher. If that is not possible, place captions above the head for that shot. Never move them below `65%`.
+- Captions never cover the face and never go below `65%`.
+
+**Which layout fits (measure the head from hair to chin on a 1920 px tall frame):**
+
+| Head position | Captions | Motion graphics |
+| :--- | :--- | :--- |
+| Hair at `690` or lower, chin at `1060` or higher (waist-up shot) | Normal, `56%–64%` | Cards above the head |
+| Chin at `1060` or higher, hair above `690` (close shot) | Normal, `56%–64%` | Full screen |
+| Chin below `1060` | First raise or zoom the A-roll until the chin is at `1060`. If that crops the head or looks blurry, put captions just above the hair | Full screen, with captions back at `56%–64%` while the graphic hides the speaker (`"face": false`) |
+
+Tell the user which row their video is in, and say that a waist-up shot with the head near the middle gives the most room.
 - The background video still fills the whole frame. These limits are for text only.
 
 ---
