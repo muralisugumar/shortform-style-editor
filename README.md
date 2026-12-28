@@ -13,21 +13,19 @@ Website: [https://muralisugumar.com/](https://muralisugumar.com/)
 
 ---
 
-## Installation
+## Quick Start
 
-### 1. Install Globally for All Agents (Recommended)
+1. Install [Node.js 22+](https://nodejs.org) and [Git](https://git-scm.com/downloads). On a Mac, also install [Homebrew](https://brew.sh).
+2. Run one command. It asks before each install, adds only what is missing, and connects the skill to your AI agent:
+   ```bash
+   npx github:muralisugumar/shortform-style-editor
+   ```
+3. When it says `ALL_READY=true`, restart your agent, open your video folder and say:
+   ```text
+   Edit my-video.mp4 using shortform-style-editor
+   ```
 
-```bash
-npx skills add muralisugumar/shortform-style-editor --skill shortform-style-editor -g
-```
-
-### 2. Manual Installation
-
-Clone or download this repository into your global skills directory:
-
-```bash
-git clone https://github.com/muralisugumar/shortform-style-editor.git ~/.agents/skills/shortform-style-editor
-```
+**[Full setup guide](SETUP.md)**, with steps for each AI agent, fixes for common problems, and a message you can paste to let your AI do the setup.
 
 ---
 
@@ -35,11 +33,11 @@ git clone https://github.com/muralisugumar/shortform-style-editor.git ~/.agents/
 
 Any AI agent that can **run commands on your computer** and **look at pictures**. It follows the open Agent Skills format (`SKILL.md`).
 
-| Tool | Where to put the skill |
+| Tool | After the setup command |
 | :--- | :--- |
-| Codex, Gemini CLI, Antigravity, Cursor | `~/.agents/skills/` |
-| Claude Code | `~/.claude/skills/` (a link to the folder above also works) |
-| Other agents | Their own skills folder, or point the agent to `SKILL.md` |
+| Claude Code | Connected for you |
+| Codex, Gemini CLI, Antigravity, Cursor | They read the shared folder, `~/.agents/skills/` |
+| Other agents that run commands | Point them to `~/.agents/skills/shortform-style-editor/SKILL.md` |
 
 Chat apps in a browser or on a phone cannot do the full edit, because they cannot run FFmpeg and HyperFrames on your videos. The scripts give the same captions, graphics and covers with any agent. Choices such as cuts and titles depend on the AI you use.
 
@@ -60,38 +58,19 @@ Then ask: *"Edit raw.mp4 in the style of my reference."* The agent studies its p
 
 ---
 
-## Prerequisites & Companion Tools
+## What Gets Installed
 
-On launch, the skill runs `scripts/check_dependencies.sh` to verify your setup and guide you through installing anything missing.
+| Tool | Used for |
+| :--- | :--- |
+| **FFmpeg 5.1+** | Cutting and exporting video |
+| **HyperFrames** skills (`hyperframes`, `hyperframes-cli`, `hyperframes-registry`, `media-use`) | Captions, animation, preview and export |
+| **earshot** (skill and tool, needs Python 3.10+) | Sound effects |
+| **`image`** and **`yt-dlp-broll`** (optional, not installed by the setup) | AI images and B-roll. Without them, drop your own files into `assets/` |
 
-### Required Binaries
-- **Node.js 22+** & `npx`
-- **FFmpeg 5.1+** & **FFprobe** (`brew install ffmpeg` on macOS)
-- **earshot** (needs Python 3.10+)
-
-### Companion Skills Used
-- **`hyperframes`**, **`hyperframes-cli`**, **`hyperframes-registry`**, **`media-use`** — HTML/CSS/GSAP video composition, timeline editing, live Studio preview, and MP4 rendering
-- **`earshot`** — Local text-to-SFX generation, film SFX kits, and audio verification
-- **`image`** and **`yt-dlp-broll`** (both optional) for AI images and B-roll. Without them, drop your own files into `assets/`
-
-### Install Everything
+Check your setup at any time, without changing anything:
 
 ```bash
-# FFmpeg on macOS (on Windows and Linux, use your package manager)
-brew install ffmpeg
-
-# Video tools
-npx skills add heygen-com/hyperframes --skill '*' -g
-
-# Sound effects: the skill, then the tool
-npx skills add Leonxlnx/earshot --skill earshot -g
-pip install "earshot @ git+https://github.com/Leonxlnx/earshot"
-```
-
-Then check your setup. It should end with `ALL_READY=true`:
-
-```bash
-bash ~/.agents/skills/shortform-style-editor/scripts/check_dependencies.sh
+node ~/.agents/skills/shortform-style-editor/scripts/setup.mjs --check
 ```
 
 Works in English and Tamil, including a mix of both, with fonts included. Other languages can be transcribed too, but need a font for their script. Transcription downloads a speech model on first use (about 0.5 GB for English, 1.5 GB for other languages) and runs on your computer.
@@ -157,6 +136,8 @@ Works in English and Tamil, including a mix of both, with fonts included. Other 
 shortform-style-editor/
 ├── SKILL.md                       # Main interactive agent workflow
 ├── README.md                      # Documentation, credits, and usage guide
+├── SETUP.md                       # Setup guide for every AI agent
+├── package.json                   # Lets the setup run with one command
 ├── LICENSE                        # MIT License
 ├── assets/
 │   ├── looks.json                 # Colours, fonts and themes
@@ -170,7 +151,8 @@ shortform-style-editor/
 │   ├── name-tag-and-buttons.md    # Questions to ask, trigger words, timing and build steps
 │   └── sfx-cue-map.md             # Action × Emotion SFX cues & ffmpeg mixing rules
 └── scripts/
-    ├── check_dependencies.sh      # Verifies binaries and companion skills
+    ├── setup.mjs                  # Installs, connects and checks everything
+    ├── check_dependencies.sh      # Shortcut for the setup check
     ├── remap_transcript.mjs       # Moves corrected word timings onto the cut video
     ├── build_graphics.mjs         # Builds the motion graphics from the spoken words and numbers
     ├── study_reference.mjs        # Measures the pace of references and makes picture sheets

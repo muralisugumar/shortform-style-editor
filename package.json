@@ -1,0 +1,11 @@
+{
+  "name": "shortform-style-editor",
+  "version": "1.0.0",
+  "description": "One-command setup for the Shortform Style Editor agent skill",
+  "license": "MIT",
+  "author": "Murali Sugumar (https://muralisugumar.com/)",
+  "repository": "github:muralisugumar/shortform-style-editor",
+  "type": "module",
+  "bin": { "shortform-style-editor": "scripts/setup.mjs" },
+  "engines": { "node": ">=18" }
+}

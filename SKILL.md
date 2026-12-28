@@ -30,17 +30,18 @@ If they still prefer their choice, do it their way and do not repeat the warning
 
 ## Step 0: Check & Install Companion Skills / Tools
 
-On launch, run the dependency check script:
+Run the check first. It changes nothing and works on macOS, Windows and Linux:
 
 ```bash
-bash <folder of this SKILL.md>/scripts/check_dependencies.sh
+node <folder of this SKILL.md>/scripts/setup.mjs --check
 ```
 
-- If `ALL_READY=true`, proceed to Step 1.
-- If any **skills** (`hyperframes`, `hyperframes-cli`, `hyperframes-registry`, `media-use`, `earshot`) or **binaries** (`ffmpeg`, `ffprobe`, `node`, `earshot`) are missing:
-  1. Tell the user exactly what is missing.
-  2. Use the install commands under "Prerequisites" in [README.md](README.md). Offer to install missing skills/packages automatically (or ask for approval before running install commands such as `npx skills add ...`, `brew install ffmpeg`, etc.).
-  3. Read the relevant companion `SKILL.md` files (`hyperframes`, `hyperframes-cli`, `earshot`, `media-use`, `yt-dlp-broll`) before using them.
+- If `ALL_READY=true`, note the `SKILL` and `MEDIA` paths it prints and go to Step 1. Do not mention the check to the user.
+- If anything is `[MISS]`, handle it for the user instead of sending them to a manual:
+  1. Say in one or two plain sentences what is missing and what it is for. Avoid technical words.
+  2. Ask once: "Shall I install it for you?" After a yes, run `node <folder of this SKILL.md>/scripts/setup.mjs --yes`, then check again.
+  3. If something still fails, give the one next step from the "If something goes wrong" table in [SETUP.md](SETUP.md). Something the user must do alone, such as installing Node.js or typing a password, needs the exact link or command.
+- Read the companion `SKILL.md` files (`hyperframes`, `hyperframes-cli`, `earshot`, `media-use`, and `yt-dlp-broll` if installed) before using them.
 
 ---
 
